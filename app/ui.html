@@ -1,0 +1,2403 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Antigravity Quota</title>
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --bar-bg: rgba(245, 245, 247, 0.84);
+      --surface: #ffffff;
+      --surface-subtle: #fafafa;
+      --surface-hover: #f4f5f8;
+      --row-active: #f4f8ff;
+
+      --border: #e6e8ec;
+      --border-strong: #d1d5dc;
+      --divider: #eef0f3;
+
+      --text: #0d1117;
+      --text-secondary: #424a57;
+      --text-muted: #6e7785;
+      --text-faint: #98a1ae;
+
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eef4ff;
+      --accent-border: #c9dcff;
+
+      --green: #047857;
+      --green-solid: #10b981;
+      --green-soft: #ecfdf5;
+      --green-border: #a7f3d0;
+
+      --amber: #b45309;
+      --amber-solid: #f59e0b;
+      --amber-soft: #fff7e6;
+      --amber-border: #fbd38d;
+
+      --orange: #c2410c;
+      --orange-soft: #fff1eb;
+      --orange-border: #fdc9ae;
+
+      --red: #b91c1c;
+      --red-solid: #ef4444;
+      --red-soft: #fef2f2;
+      --red-border: #fecaca;
+
+      --track: #eceef2;
+      --shadow-card: 0 1px 2px rgba(13, 17, 23, 0.04);
+      --shadow-menu: 0 16px 40px rgba(13, 17, 23, 0.14), 0 1px 4px rgba(13, 17, 23, 0.06);
+      --shadow-modal: 0 24px 64px rgba(13, 17, 23, 0.22);
+      --backdrop: rgba(13, 17, 23, 0.28);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0d1017;
+      --bar-bg: rgba(13, 16, 23, 0.84);
+      --surface: #141821;
+      --surface-subtle: #181d28;
+      --surface-hover: #1d2330;
+      --row-active: #151f33;
+
+      --border: #252b38;
+      --border-strong: #343c4d;
+      --divider: #1f2531;
+
+      --text: #f3f5f8;
+      --text-secondary: #c5ccd8;
+      --text-muted: #8b95a7;
+      --text-faint: #5e6778;
+
+      --accent: #60a5fa;
+      --accent-hover: #93c5fd;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --accent-border: rgba(96, 165, 250, 0.38);
+
+      --green: #34d399;
+      --green-solid: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --green-border: rgba(52, 211, 153, 0.36);
+
+      --amber: #fbbf24;
+      --amber-solid: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --amber-border: rgba(251, 191, 36, 0.38);
+
+      --orange: #fb923c;
+      --orange-soft: rgba(249, 115, 22, 0.16);
+      --orange-border: rgba(251, 146, 60, 0.38);
+
+      --red: #f87171;
+      --red-solid: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.16);
+      --red-border: rgba(248, 113, 113, 0.38);
+
+      --track: #232a37;
+      --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 4px 18px rgba(0, 0, 0, 0.28);
+      --shadow-menu: 0 22px 52px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      --shadow-modal: 0 30px 72px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      --backdrop: rgba(0, 0, 0, 0.56);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", sans-serif;
+      font-size: 13px; line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+    input, textarea, select, .raw-box { user-select: text; }
+    button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+
+    .mono {
+      font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+    .hidden { display: none !important; }
+
+    .shell { display: flex; flex-direction: column; min-height: 100vh; }
+
+    /* ============ 48PX FUSED MACOS TITLEBAR ============ */
+    .titlebar {
+      position: sticky; top: 0; z-index: 40;
+      height: 48px;
+      padding: 0 18px 0 80px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+      background: var(--bar-bg);
+      backdrop-filter: saturate(180%) blur(18px);
+      -webkit-backdrop-filter: saturate(180%) blur(18px);
+      border-bottom: 1px solid var(--divider);
+    }
+    .tb-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .seg-wrap { display: inline-flex; align-items: center; gap: 6px; }
+    .help-dot-btn {
+      width: 22px; height: 22px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--text-muted); font-size: 11.5px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: all 0.14s ease; padding: 0;
+    }
+    .help-dot-btn:hover { color: var(--accent); border-color: var(--accent-border); background: var(--accent-soft); }
+    .sort-toggle {
+      display: inline-flex; align-items: center; gap: 4px;
+      border: none; background: transparent; padding: 1px 5px; border-radius: 5px;
+      font-size: 10.5px; font-weight: 600; color: var(--text-muted); cursor: pointer;
+    }
+    .sort-toggle:hover { background: var(--track); color: var(--text); }
+    .copy-email {
+      cursor: pointer; border-radius: 4px; padding: 0 2px; margin-left: -2px;
+      transition: color 0.12s ease, background 0.12s ease;
+    }
+    .copy-email:hover { color: var(--accent); text-decoration: underline; }
+    .strat-card {
+      padding: 12px 14px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface-subtle);
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .strat-card.active { border-color: var(--accent-border); background: var(--accent-soft); }
+    .strat-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .strat-card-title { font-size: 13.5px; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 7px; }
+    .strat-card-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+    .strat-card-meta { font-size: 11px; color: var(--text-muted); }
+
+    /* Brand icon matching Antigravity arch + quota ring */
+    .brand-mark {
+      width: 24px; height: 24px; border-radius: 7px;
+      background: #0e131e;
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18), inset 0 0 0 0.5px rgba(255, 255, 255, 0.14);
+    }
+    .brand-title { font-size: 13.5px; font-weight: 650; letter-spacing: -0.015em; white-space: nowrap; }
+    .sync-status {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; color: var(--text-muted); font-weight: 500;
+      padding: 2px 7px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .dot { width: 6.5px; height: 6.5px; border-radius: 50%; background: var(--text-faint); flex-shrink: 0; }
+    .dot.ok { background: var(--green-solid); }
+    .dot.busy { background: var(--accent); animation: pulse 1s ease-in-out infinite; }
+    .dot.warn { background: var(--amber-solid); }
+    .dot.err { background: var(--red-solid); }
+    @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinning svg { animation: spin 0.8s linear infinite; }
+
+    /* Segmented control */
+    .seg {
+      display: inline-flex; padding: 2.5px; border-radius: 8px;
+      background: var(--track); border: 1px solid var(--border);
+    }
+    .seg-btn {
+      border: none; background: transparent; color: var(--text-muted);
+      font-size: 11.5px; font-weight: 550; padding: 3px 11px; border-radius: 6px;
+      cursor: pointer; white-space: nowrap; transition: all 0.14s ease;
+    }
+    .seg-btn:hover { color: var(--text); }
+    .seg-btn.active {
+      background: var(--surface); color: var(--text);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .tb-right { display: flex; align-items: center; justify-content: flex-end; gap: 5px; position: relative; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      height: 28px; padding: 0 10px; border-radius: 7px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--text-secondary); font-size: 12px; font-weight: 550;
+      cursor: pointer; white-space: nowrap; transition: all 0.12s ease;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-hover); border-color: var(--border-strong); color: var(--text); }
+    .btn:disabled { opacity: 0.52; cursor: not-allowed; }
+    .btn-primary { background: var(--text); border-color: var(--text); color: var(--bg); }
+    .btn-primary:hover:not(:disabled) { opacity: 0.88; background: var(--text); color: var(--bg); }
+    .btn-accent { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+    .btn-accent:hover:not(:disabled) { filter: brightness(0.96); color: var(--accent); }
+    .btn-green { background: var(--green-soft); border-color: var(--green-border); color: var(--green); }
+    .btn-amber { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber); }
+    .btn-orange { background: var(--orange-soft); border-color: var(--orange-border); color: var(--orange); }
+    .btn-red { background: var(--red-soft); border-color: var(--red-border); color: var(--red); }
+    .btn-sm { height: 25px; padding: 0 9px; font-size: 11.5px; border-radius: 6px; }
+    .btn-xs { height: 22px; padding: 0 7px; font-size: 11px; border-radius: 5px; }
+    .icon-btn {
+      width: 28px; height: 28px; padding: 0; border-radius: 7px;
+      background: transparent; border-color: transparent; color: var(--text-muted);
+    }
+    .icon-btn:hover:not(:disabled) { background: var(--surface-hover); border-color: var(--border); color: var(--text); }
+
+    /* More popover */
+    .popover-menu {
+      display: none; position: absolute; top: calc(100% + 7px); right: 0; width: 252px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; box-shadow: var(--shadow-menu);
+      padding: 6px; z-index: 90;
+    }
+    .popover-menu.open { display: flex; flex-direction: column; gap: 1px; }
+    .menu-label { padding: 6px 10px 3px; font-size: 10.5px; font-weight: 600; color: var(--text-faint); }
+    .menu-sep { height: 1px; background: var(--divider); margin: 5px 6px; }
+    .menu-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      width: 100%; padding: 6.5px 10px; border-radius: 7px; border: none;
+      background: transparent; color: var(--text); font-size: 12px;
+      cursor: pointer; text-align: left;
+    }
+    .menu-item:hover { background: var(--surface-hover); }
+    .menu-item.danger { color: var(--red); }
+    .menu-kbd { font-size: 10.5px; color: var(--text-faint); font-family: "SF Mono", ui-monospace, monospace; }
+    .switch {
+      width: 28px; height: 16px; border-radius: 999px; background: var(--border-strong);
+      position: relative; transition: background 0.16s ease; flex-shrink: 0;
+    }
+    .switch::after {
+      content: ""; position: absolute; top: 2px; left: 2px;
+      width: 12px; height: 12px; border-radius: 50%; background: #fff;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.2); transition: transform 0.16s ease;
+    }
+    .switch.on { background: var(--green-solid); }
+    .switch.on::after { transform: translateX(12px); }
+
+    /* ============ MAIN CONTAINER ============ */
+    .main {
+      flex: 1; width: 100%; max-width: 1180px;
+      margin: 0 auto; padding: 12px 20px 14px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow-card);
+    }
+
+    /* ============ TOP SUMMARY STRIP (3-PART SINGLE CARD) ============ */
+    .summary-strip {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1.15fr) auto;
+      align-items: center;
+    }
+    .sum-part {
+      padding: 13px 18px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .sum-part + .sum-part { border-left: 1px solid var(--divider); }
+    .sum-label {
+      font-size: 10.5px; font-weight: 600; color: var(--text-faint);
+      letter-spacing: 0.03em; display: flex; align-items: center; gap: 6px;
+    }
+    .sum-active-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .sum-active-id {
+      display: flex; align-items: center; gap: 8px; min-width: 0;
+    }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green-solid); box-shadow: 0 0 0 3px var(--green-soft); flex-shrink: 0; }
+    .sum-name { font-size: 15px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sum-timers { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .hero-cd {
+      display: inline-flex; align-items: baseline; gap: 6px; white-space: nowrap;
+    }
+    .hero-cd-k { font-size: 11px; font-weight: 600; color: var(--text-muted); }
+    .hero-cd-v { font-size: 19px; font-weight: 700; color: var(--accent); letter-spacing: -0.03em; line-height: 1.1; }
+    .hero-cd-v.amber { color: var(--amber); }
+    .hero-cd-v.green { color: var(--green); }
+    .hero-cd-v.muted { color: var(--text-faint); font-size: 14px; }
+    .hero-cd-p { font-size: 12px; font-weight: 650; color: var(--text-secondary); }
+
+    .sum-rec-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .sum-rec-text { font-size: 12.5px; color: var(--text-secondary); line-height: 1.4; min-width: 0; }
+    .sum-rec-text strong { color: var(--text); font-weight: 650; }
+
+    .sum-kpis {
+      display: flex; align-items: center; gap: 18px;
+      padding: 13px 20px; border-left: 1px solid var(--divider);
+    }
+    .kpi { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; white-space: nowrap; }
+    .kpi-v { font-size: 18px; font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; }
+    .kpi-k { font-size: 10.5px; color: var(--text-faint); font-weight: 500; }
+
+    /* ============ FULL-WIDTH ACCOUNT LIST TABLE ============ */
+    .list-panel { overflow: hidden; }
+    .list-head, .acc-row {
+      display: grid;
+      grid-template-columns: minmax(215px, 1.2fr) minmax(220px, 1fr) minmax(290px, 1.35fr) 128px;
+      gap: 18px;
+      align-items: center;
+      padding: 0 20px;
+    }
+    .list-head {
+      height: 34px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-faint);
+      letter-spacing: 0.02em;
+    }
+    .list-head-right { text-align: right; }
+
+    .acc-row {
+      position: relative;
+      min-height: 70px;
+      padding-top: 11px;
+      padding-bottom: 11px;
+      background: var(--surface);
+      transition: background 0.12s ease;
+    }
+    .acc-row + .acc-row { border-top: 1px solid var(--divider); }
+    .acc-row:hover { background: var(--surface-hover); }
+    .acc-row.is-active { background: var(--row-active); }
+    .acc-row::before {
+      content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: transparent;
+    }
+    .acc-row.is-active::before { background: var(--accent); }
+    .acc-row.is-ready::before { background: var(--green-solid); }
+    .acc-row.is-throttled::before { background: var(--orange); }
+
+    /* Col 1: Identity */
+    .c-id { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .c-id-top { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .c-name { font-size: 14px; font-weight: 650; letter-spacing: -0.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .c-id-sub {
+      font-size: 11.5px; color: var(--text-faint);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .c-id-sub .stale { color: var(--amber); font-weight: 500; }
+
+    .tag {
+      display: inline-flex; align-items: center;
+      padding: 1px 6px; border-radius: 5px;
+      font-size: 10px; font-weight: 700; letter-spacing: 0.02em;
+      white-space: nowrap; border: 1px solid transparent; flex-shrink: 0;
+    }
+    .tag-pro { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
+    .tag-ultra { background: rgba(139, 92, 246, 0.14); color: #7c3aed; border-color: rgba(139, 92, 246, 0.3); }
+    [data-theme="dark"] .tag-ultra { color: #c4b5fd; }
+    .tag-free { background: var(--track); color: var(--text-muted); }
+    .tag-rec { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-border); }
+    .tag-throttle { background: var(--orange-soft); color: var(--orange); border-color: var(--orange-border); }
+    .tag-exhausted { background: var(--red-soft); color: var(--red); border-color: var(--red-border); }
+
+    /* Col 2 & 3: Prominent Quota + Countdown */
+    .c-bucket { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .b-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .b-pct { font-size: 15px; font-weight: 750; letter-spacing: -0.02em; line-height: 1.1; }
+    .b-pct.low { color: var(--red); }
+    .b-pct.mid { color: var(--amber); }
+
+    .cd-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 9px; border-radius: 6px;
+      font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 13.5px; font-weight: 700; line-height: 1.25;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .cd-pill.week { font-size: 14.5px; padding: 3.5px 10px; }
+    .cd-pill.running { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
+    .cd-pill.soon { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-border); }
+    .cd-pill.ready {
+      background: var(--green-soft); color: var(--green); border-color: var(--green-border);
+      cursor: pointer;
+    }
+    .cd-pill.ready:hover { filter: brightness(0.95); }
+    .cd-pill.unstarted {
+      background: transparent; color: var(--text-muted); border: 1px dashed var(--border-strong);
+      font-size: 11.5px; font-weight: 550; font-family: inherit; padding: 3px 9px; cursor: pointer;
+    }
+    .cd-pill.unstarted:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    .cd-pill.idle {
+      background: transparent; color: var(--text-faint); border: none;
+      font-size: 11.5px; font-weight: 500; font-family: inherit; padding: 2px 0;
+    }
+
+    .track { height: 6px; border-radius: 999px; background: var(--track); overflow: hidden; }
+    .fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+    .fill.green { background: var(--green-solid); }
+    .fill.blue { background: #3b82f6; }
+    .fill.amber { background: var(--amber-solid); }
+    .fill.red { background: var(--red-solid); }
+
+    .b-foot {
+      font-size: 11px; color: var(--text-faint);
+      min-height: 15px;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .free-hint { font-size: 11.5px; color: var(--text-faint); }
+    .empty-state {
+      padding: 48px 24px; text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+    .empty-state-title { font-size: 14px; font-weight: 650; color: var(--text); }
+    .empty-state-desc { font-size: 12.5px; color: var(--text-muted); max-width: 420px; line-height: 1.55; }
+    .empty-state-actions { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+
+    /* Col 4: Actions */
+    .c-act { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+    .active-text { font-size: 11.5px; font-weight: 600; color: var(--accent); padding: 0 4px; white-space: nowrap; }
+
+    /* ============ FULL-WIDTH 7-DAY TIMELINE BAR ============ */
+    .week-panel { padding: 14px 18px; display: flex; flex-direction: column; gap: 10px; }
+    .week-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .week-title { font-size: 12.5px; font-weight: 650; color: var(--text); display: flex; align-items: center; gap: 8px; }
+    .week-tip { font-size: 11.5px; color: var(--text-muted); display: flex; align-items: center; gap: 10px; }
+    .week-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+    .w-day {
+      background: var(--surface-subtle); border: 1px solid var(--divider);
+      border-radius: 9px; padding: 7px 9px; min-height: 60px;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .w-day.today { background: var(--accent-soft); border-color: var(--accent-border); }
+    .w-day.crowded { background: var(--orange-soft); border-color: var(--orange-border); }
+    .w-day-head { display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 650; color: var(--text-muted); }
+    .w-day.today .w-day-head { color: var(--accent); }
+    .w-day.crowded .w-day-head { color: var(--orange); }
+    .w-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 6px; padding: 3px 6px; font-size: 11px; cursor: pointer;
+    }
+    .w-item:hover { border-color: var(--accent-border); }
+    .w-item.ready { background: var(--green-soft); border-color: var(--green-border); color: var(--green); }
+    .w-item-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .w-item-time { font-size: 10px; color: var(--text-faint); flex-shrink: 0; }
+    .w-empty { margin: auto 0; text-align: center; font-size: 11px; color: var(--text-faint); }
+
+    .link-btn {
+      border: none; background: none; padding: 0; color: var(--accent);
+      font-size: 11.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .link-btn:hover { text-decoration: underline; }
+
+    /* ============ SLIM FOOTER ============ */
+    .footer {
+      height: 30px; padding: 0 20px;
+      border-top: 1px solid var(--divider);
+      background: var(--bar-bg);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      font-size: 11px; color: var(--text-muted);
+    }
+    .foot-btn {
+      border: none; background: none; padding: 0; color: var(--text-muted);
+      font-size: 11px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .foot-btn:hover { color: var(--text); }
+    .foot-right { display: flex; align-items: center; gap: 14px; }
+
+    /* ============ DRAG OVERLAY ============ */
+    .drag-overlay {
+      position: fixed; inset: 12px; z-index: 150; border-radius: 14px;
+      border: 2px dashed var(--accent); background: var(--accent-soft);
+      display: none; align-items: center; justify-content: center;
+      font-size: 15px; font-weight: 650; color: var(--accent); pointer-events: none;
+    }
+    .drag-overlay.show { display: flex; }
+
+    /* ============ MODALS ============ */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 120;
+      background: var(--backdrop); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+      align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 480px; max-height: 88vh;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; box-shadow: var(--shadow-modal);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .modal.wide { max-width: 600px; }
+    .modal-head {
+      padding: 14px 18px; border-bottom: 1px solid var(--divider);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-head h2 { margin: 0; font-size: 14.5px; font-weight: 700; }
+    .modal-body { padding: 15px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    .modal-foot {
+      padding: 11px 18px; border-top: 1px solid var(--divider); background: var(--surface-subtle);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .form-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .form-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 11.5px; font-weight: 600; color: var(--text-secondary); }
+    .field input[type="text"], .field input[type="number"], .field input[type="datetime-local"],
+    .field select, .field textarea {
+      width: 100%; padding: 6.5px 9px; border-radius: 7px;
+      border: 1px solid var(--border-strong); background: var(--surface);
+      font-size: 12.5px; outline: none;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .adjust-box {
+      background: var(--surface-subtle); border: 1px solid var(--divider);
+      border-radius: 10px; padding: 11px 12px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .adjust-head { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 600; }
+    .adjust-btns { display: flex; flex-wrap: wrap; gap: 5px; }
+    input[type="range"].sleek {
+      -webkit-appearance: none; appearance: none;
+      width: 100%; height: 6px; border-radius: 999px; background: var(--track); outline: none; cursor: pointer;
+    }
+    input[type="range"].sleek::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none;
+      width: 15px; height: 15px; border-radius: 50%; background: #fff;
+      border: 2px solid var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,0.22); cursor: pointer;
+    }
+    .raw-box {
+      background: var(--surface-subtle); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 10px;
+      font-family: "SF Mono", ui-monospace, monospace; font-size: 11px;
+      max-height: 150px; overflow: auto; white-space: pre-wrap; color: var(--text-secondary);
+    }
+    .model-list { display: flex; flex-direction: column; gap: 4px; }
+    .model-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 6px 9px; border-radius: 7px; background: var(--surface-subtle); font-size: 11.5px;
+    }
+    .log-list { display: flex; flex-direction: column; gap: 4px; max-height: 360px; overflow-y: auto; }
+    .log-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 7px 10px; border-radius: 7px; background: var(--surface-subtle); font-size: 12px;
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed; right: 18px; bottom: 40px; z-index: 200;
+      display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: none;
+    }
+    .toast {
+      background: rgba(13, 17, 23, 0.92); color: #f9fafb;
+      padding: 8px 13px; border-radius: 9px; font-size: 12px; font-weight: 500;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.24);
+      opacity: 0; transform: translateY(6px); transition: all 0.18s ease;
+    }
+    [data-theme="dark"] .toast { background: #262e3e; border: 1px solid #39445a; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 980px) {
+      .summary-strip { grid-template-columns: 1fr; }
+      .sum-part + .sum-part, .sum-kpis { border-left: none; border-top: 1px solid var(--divider); }
+      .sum-kpis { justify-content: flex-start; }
+      .kpi { align-items: flex-start; }
+      .list-head, .acc-row { grid-template-columns: minmax(170px, 1.1fr) minmax(170px, 1fr) minmax(220px, 1.2fr) 108px; gap: 10px; padding-left: 14px; padding-right: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- ============ TITLEBAR ============ -->
+    <header class="titlebar" id="titlebar">
+      <div class="tb-left">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <defs>
+              <linearGradient id="agRing" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#3186FF"/>
+                <stop offset="100%" stop-color="#00B95C"/>
+              </linearGradient>
+              <linearGradient id="agArch" x1="6" y1="5" x2="18" y2="19" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#3186FF"/>
+                <stop offset="38%" stop-color="#00B95C"/>
+                <stop offset="72%" stop-color="#FFE432"/>
+                <stop offset="100%" stop-color="#FC413D"/>
+              </linearGradient>
+            </defs>
+            <circle cx="12" cy="12" r="9.6" stroke="rgba(255,255,255,0.16)" stroke-width="1.5"/>
+            <path d="M12 2.4 A9.6 9.6 0 1 1 3.7 16.8" stroke="url(#agRing)" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M7.6 16.9 C9.1 12.6 10.4 7.8 12 7.8 C13.6 7.8 14.9 12.6 16.4 16.9" stroke="url(#agArch)" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-title">Antigravity Quota</span>
+        <span class="sync-status" id="cliStatusPill">
+          <span class="dot" id="cliStatusDot"></span>
+          <span id="cliStatusText">自动同步</span>
+        </span>
+      </div>
+
+      <div class="seg-wrap">
+        <div class="seg" role="group" aria-label="调度策略">
+          <button class="seg-btn" type="button" data-strategy="fefo" title="优先用完快到周刷新日的账号，避免剩着的额度过期清零">临期优先</button>
+          <button class="seg-btn" type="button" data-strategy="stagger" title="把多个 PRO 的周刷新日错开到不同星期，避免同一天全用光">错峰养号</button>
+          <button class="seg-btn" type="button" data-strategy="balanced" title="哪个号当前剩余最多就先用哪个，适合重度连续长任务">续航均衡</button>
+        </div>
+        <button class="help-dot-btn" id="btnStrategyHelp" type="button" title="三种策略有什么区别？点我查看大白话说明" aria-label="策略说明">?</button>
+      </div>
+
+      <div class="tb-right">
+        <button class="btn" id="btnSyncAgy" type="button" title="立即刷新当前登录账号 (⌘R)">
+          <svg width="12.5" height="12.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>
+          </svg>
+          <span id="btnSyncAgyLabel">刷新</span>
+        </button>
+
+        <button class="btn icon-btn" id="btnThemeToggle" type="button" title="切换浅色 / 深色">
+          <svg id="themeIconSun" width="14.5" height="14.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg id="themeIconMoon" class="hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+
+        <button class="btn icon-btn" id="btnMoreMenu" type="button" title="更多设置" aria-expanded="false">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/>
+          </svg>
+        </button>
+
+        <div class="popover-menu" id="moreMenu">
+          <div class="menu-label">同步设置</div>
+          <button class="menu-item" id="menuToggleAutoSync" type="button">
+            <span>打开/切回自动同步</span>
+            <span class="switch" id="autoSyncSwitch"></span>
+          </button>
+          <button class="menu-item" id="menuClipboardOcr" type="button">
+            <span>剪贴板截图/文本识别</span><span class="menu-kbd">⇧⌘V</span>
+          </button>
+          <button class="menu-item" id="menuImageFileOcr" type="button"><span>选择截图离线识别…</span></button>
+          <button class="menu-item" id="menuPasteText" type="button"><span>粘贴文本解析…</span></button>
+
+          <div class="menu-sep"></div>
+          <div class="menu-label">账号与视图</div>
+          <button class="menu-item" id="menuAddAccount" type="button"><span>＋ 新增账号</span></button>
+          <button class="menu-item" id="menuToggleClaude" type="button"><span id="menuToggleClaudeLabel">显示 Claude / GPT 配额</span></button>
+          <button class="menu-item" id="menuOpenLogs" type="button"><span>查看切换与同步流水</span></button>
+
+          <div class="menu-sep"></div>
+          <div class="menu-label">数据与路径</div>
+          <button class="menu-item" id="menuBindOpen" type="button"><span>打开并绑定 JSON…</span></button>
+          <button class="menu-item" id="menuBindNew" type="button"><span>新建并绑定 JSON…</span></button>
+          <button class="menu-item" id="menuRevealJson" type="button"><span>在访达中显示存档</span></button>
+          <button class="menu-item" id="menuImport" type="button"><span>导入 JSON 备份…</span></button>
+          <button class="menu-item" id="menuExport" type="button"><span>导出 JSON 备份…</span></button>
+          <button class="menu-item" id="menuChooseAgy" type="button"><span>指定 agy CLI 路径…</span></button>
+
+          <div class="menu-sep"></div>
+          <button class="menu-item danger" id="menuClearAll" type="button"><span>清空所有账号</span></button>
+          <button class="menu-item" id="menuResetAll" type="button"><span>恢复示例账号</span></button>
+        </div>
+      </div>
+    </header>
+
+    <input class="hidden" id="importFileInput" type="file" accept="application/json,.json">
+    <div class="drag-overlay" id="dragOverlay">松开以离线识别配额截图</div>
+
+    <!-- ============ MAIN ============ -->
+    <main class="main">
+      <!-- Single Summary Strip -->
+      <section class="panel summary-strip" aria-label="当前账号与推荐概览">
+        <div class="sum-part">
+          <div class="sum-label">当前在线账号</div>
+          <div class="sum-active-row">
+            <div class="sum-active-id">
+              <span class="live-dot" id="sumLiveDot"></span>
+              <span class="sum-name" id="sumActiveName">等待同步…</span>
+              <span class="tag tag-pro hidden" id="sumActiveTier">PRO</span>
+            </div>
+            <div class="sum-timers" id="sumActiveTimers"></div>
+          </div>
+        </div>
+
+        <div class="sum-part">
+          <div class="sum-label">策略推荐</div>
+          <div class="sum-rec-row">
+            <div class="sum-rec-text" id="sumRecReason">正在计算…</div>
+            <button class="btn btn-xs btn-accent hidden" id="btnApplyRec" type="button">切到此号</button>
+          </div>
+        </div>
+
+        <div class="sum-kpis">
+          <div class="kpi"><span class="kpi-v mono" id="kpiAvail">0/0</span><span class="kpi-k">可用</span></div>
+          <div class="kpi"><span class="kpi-v mono" id="kpiSoon" style="color:var(--amber);">0</span><span class="kpi-k">24h临期</span></div>
+          <div class="kpi"><span class="kpi-v mono" id="kpiUnstarted">0</span><span class="kpi-k">未计时</span></div>
+        </div>
+      </section>
+
+      <!-- Full-width Striped Account List -->
+      <section class="panel list-panel" aria-label="账号配额列表">
+        <div class="list-head">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span>账号与状态</span>
+            <button class="sort-toggle" id="btnToggleSort" type="button" title="切换智能排序 / 固定顺序">智能排序 ⇅</button>
+          </div>
+          <div>5 小时短窗</div>
+          <div>周配额与刷新倒计时</div>
+          <div class="list-head-right">操作</div>
+        </div>
+        <div id="accountRows"></div>
+      </section>
+
+      <!-- Full-width 7-day Rhythm Bar -->
+      <section class="panel week-panel" aria-label="7 天刷新分布">
+        <div class="week-head">
+          <div class="week-title">
+            <span>7 天周刷新分布</span>
+            <span style="font-size:11px; color:var(--text-faint); font-weight:500;" id="weekTodayLabel">—</span>
+          </div>
+          <div class="week-tip">
+            <span id="weekStaggerTip">—</span>
+            <button class="link-btn hidden" id="btnQuickStartNext" type="button"></button>
+            <button class="link-btn" id="btnQuickAdd" type="button">＋ 新增账号</button>
+          </div>
+        </div>
+        <div class="week-grid" id="weekGrid"></div>
+      </section>
+    </main>
+
+    <!-- ============ FOOTER ============ -->
+    <footer class="footer">
+      <button class="foot-btn" id="footRevealBtn" type="button" title="在访达中显示绑定文件">
+        <span class="dot ok" id="footDot"></span>
+        <span id="footPath">初始化中…</span>
+      </button>
+      <div class="foot-right">
+        <span id="footTodayActive">今日活跃 0 个（不限次数）</span>
+        <button class="foot-btn" id="footLogsBtn" type="button">流水</button>
+        <button class="foot-btn" id="footSafetyBtn" type="button">安全说明</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ============ ACCOUNT DETAIL MODAL ============ -->
+  <div class="modal-backdrop" id="editModal" aria-hidden="true">
+    <div class="modal wide" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h2 id="editModalTitle">账号详情与调整</h2>
+        <button class="btn btn-xs" id="btnCloseEdit" type="button">关闭</button>
+      </div>
+      <form id="editForm">
+        <div class="modal-body">
+          <input type="hidden" id="editId">
+          <div id="editQuickWrap" style="display:flex; flex-direction:column; gap:10px;">
+            <div class="adjust-box" id="editQuick5h">
+              <div class="adjust-head"><span>Gemini 5h 短窗</span><span class="mono" id="edit5hValLabel">100%</span></div>
+              <input type="range" class="sleek" id="editG5hRange" min="0" max="100" step="1">
+              <div class="adjust-btns">
+                <button class="btn btn-xs" type="button" data-qact="step-5h" data-delta="-10">-10%</button>
+                <button class="btn btn-xs" type="button" data-qact="step-5h" data-delta="-25">-25%</button>
+                <button class="btn btn-xs btn-orange" type="button" data-qact="zero-5h">撞墙(0%)</button>
+                <button class="btn btn-xs btn-green" type="button" data-qact="confirm-5h-reset">确认回满</button>
+                <button class="btn btn-xs" type="button" data-qact="start-5h-timer">重计5h</button>
+                <button class="btn btn-xs" type="button" data-qact="clear-5h-timer">清除</button>
+              </div>
+            </div>
+            <div class="adjust-box">
+              <div class="adjust-head"><span>Gemini 周配额</span><span class="mono" id="editWeekValLabel">100%</span></div>
+              <input type="range" class="sleek" id="editGWeekRange" min="0" max="100" step="1">
+              <div class="adjust-btns">
+                <button class="btn btn-xs" type="button" data-qact="step-week" data-delta="-5">-5%</button>
+                <button class="btn btn-xs" type="button" data-qact="step-week" data-delta="-10">-10%</button>
+                <button class="btn btn-xs btn-amber" type="button" data-qact="zero-week">已空(0%)</button>
+                <button class="btn btn-xs btn-green" type="button" data-qact="reset-week-standby">满血(待计时)</button>
+                <button class="btn btn-xs btn-accent" type="button" data-qact="reset-week-restart">满血并重计</button>
+                <button class="btn btn-xs" type="button" data-qact="start-week-timer">开始周期</button>
+                <button class="btn btn-xs" type="button" data-qact="clear-week-timer">清除</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field"><label for="editEmail">邮箱地址</label><input type="text" id="editEmail" required placeholder="user@example.com"></div>
+          <div class="form-grid-3">
+            <div class="field"><label for="editTier">订阅类型</label><select id="editTier"><option value="PRO">PRO</option><option value="ULTRA">ULTRA</option><option value="FREE">FREE</option></select></div>
+            <div class="field"><label for="editStatus">状态</label><select id="editStatus"><option value="正常可用">正常可用</option><option value="已用完">已用完</option><option value="冷却中">冷却中</option></select></div>
+            <div class="field"><label for="editCycleDays">周周期</label><select id="editCycleDays"><option value="7">7 天</option><option value="5">5 天</option></select></div>
+          </div>
+          <div class="form-grid-2">
+            <div class="field"><label for="editGWeek">周配额 (%)</label><input type="number" id="editGWeek" min="0" max="100" step="1"></div>
+            <div class="field"><label for="editNextReset">周刷新时间</label><input type="datetime-local" id="editNextReset"></div>
+          </div>
+          <div class="form-grid-2">
+            <div class="field"><label for="editG5h">5h 短窗 (%)</label><input type="number" id="editG5h" min="0" max="100" step="1"></div>
+            <div class="field"><label for="editShortNextReset">5h 刷新时间</label><input type="datetime-local" id="editShortNextReset"></div>
+          </div>
+          <div class="form-grid-2">
+            <div class="field"><label for="editCWeek">Claude/GPT 周 (%)</label><input type="number" id="editCWeek" min="0" max="100" step="1"></div>
+            <div class="field"><label for="editC5h">Claude/GPT 5h (%)</label><input type="number" id="editC5h" min="0" max="100" step="1"></div>
+          </div>
+          <div class="field"><label for="editNote">备注</label><textarea id="editNote" rows="2" placeholder="可选备注…"></textarea></div>
+          <div class="field hidden" id="editRawModelsWrap"><label>最近同步模型明细</label><div class="model-list" id="editRawModels"></div></div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn btn-sm btn-red hidden" id="btnDeleteInModal" type="button">删除账号</button>
+          <div style="display:flex; gap:8px; margin-left:auto;">
+            <button class="btn btn-sm" id="btnCancelEdit" type="button">取消</button>
+            <button class="btn btn-primary btn-sm" type="submit">保存</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ SYNC PREVIEW MODAL ============ -->
+  <div class="modal-backdrop" id="syncModal" aria-hidden="true">
+    <div class="modal wide" role="dialog" aria-modal="true">
+      <div class="modal-head"><h2>核对同步结果</h2><button class="btn btn-xs" id="btnCloseSync" type="button">关闭</button></div>
+      <div class="modal-body">
+        <div class="field"><label for="syncTargetSelect">目标账号</label><select id="syncTargetSelect"></select></div>
+        <div class="form-grid-2" id="syncNewEmailWrap" style="display:none;">
+          <div class="field"><label for="syncNewEmail">新账号邮箱</label><input type="text" id="syncNewEmail" placeholder="user@example.com"></div>
+          <div class="field"><label for="syncNewTier">订阅类型</label><select id="syncNewTier"><option value="PRO">PRO</option><option value="ULTRA">ULTRA</option><option value="FREE">FREE</option></select></div>
+        </div>
+        <div class="form-grid-2">
+          <div class="field"><label for="syncGWeek">Gemini 周配额 (%)</label><input type="number" id="syncGWeek" min="0" max="100" step="1"></div>
+          <div class="field"><label for="syncGWeekReset">周刷新时间</label><input type="datetime-local" id="syncGWeekReset"></div>
+        </div>
+        <div class="form-grid-2">
+          <div class="field"><label for="syncG5h">Gemini 5h 短窗 (%)</label><input type="number" id="syncG5h" min="0" max="100" step="1"></div>
+          <div class="field"><label for="syncG5hReset">5h 刷新时间</label><input type="datetime-local" id="syncG5hReset"></div>
+        </div>
+        <div class="form-grid-2">
+          <div class="field"><label for="syncCWeek">Claude/GPT 周 (%)</label><input type="number" id="syncCWeek" min="0" max="100" step="1"></div>
+          <div class="field"><label for="syncC5h">Claude/GPT 5h (%)</label><input type="number" id="syncC5h" min="0" max="100" step="1"></div>
+        </div>
+        <label style="display:flex; align-items:center; gap:7px; font-size:12px;"><input type="checkbox" id="syncSetActive" checked> 同时设为当前在线账号</label>
+        <div class="field"><label>原始文本</label><div class="raw-box" id="syncRawPreview"></div></div>
+      </div>
+      <div class="modal-foot">
+        <span style="font-size:11.5px; color:var(--text-muted);" id="syncSourceLabel">—</span>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-sm" id="btnCancelSync" type="button">取消</button>
+          <button class="btn btn-primary btn-sm" id="btnApplySync" type="button">写入并保存</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ PASTE / LOGS / SAFETY / CONFIRM ============ -->
+  <div class="modal-backdrop" id="pasteModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head"><h2>粘贴文本解析</h2><button class="btn btn-xs" id="btnClosePaste" type="button">关闭</button></div>
+      <div class="modal-body"><div class="field"><label for="pasteTextarea">粘贴 Models &amp; Usage 文本或 agy usage 输出</label><textarea id="pasteTextarea" rows="6"></textarea></div></div>
+      <div class="modal-foot" style="justify-content:flex-end;">
+        <button class="btn btn-sm" id="btnCancelPaste" type="button">取消</button>
+        <button class="btn btn-primary btn-sm" id="btnParsePasted" type="button">解析</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="logsModal" aria-hidden="true">
+    <div class="modal wide" role="dialog" aria-modal="true">
+      <div class="modal-head"><h2>切换与同步流水（最近 200 条）</h2><button class="btn btn-xs" id="btnCloseLogs" type="button">关闭</button></div>
+      <div class="modal-body"><div class="log-list" id="logList"></div></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="strategyModal" aria-hidden="true">
+    <div class="modal wide" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h2>三种调度策略怎么选？（大白话版）</h2>
+        <button class="btn btn-xs" id="btnCloseStrategy" type="button">关闭</button>
+      </div>
+      <div class="modal-body" id="strategyHelpBody"></div>
+      <div class="modal-foot">
+        <span style="font-size:11.5px; color:var(--text-muted);">策略只是给你建议，不会限制切号，也不影响真实额度</span>
+        <button class="btn btn-primary btn-sm" id="btnOkStrategy" type="button">明白了</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="safetyModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head"><h2>防封安全说明</h2><button class="btn btn-xs" id="btnCloseSafety" type="button">关闭</button></div>
+      <div class="modal-body" style="font-size:12.5px; color:var(--text-secondary); line-height:1.6;">
+        <div>• <strong>自动同步原理</strong>：默认在打开 App 与从 Antigravity 切回本窗口时，调用 1 次官方 <code>agy login --status</code> 和 <code>agy usage --json</code>（仅查当前登录的 1 个账号，60s 冷却锁，手动 <code>⌘R</code> 20s 冷却锁）。</div>
+        <div>• <strong>零后台轮询</strong>：窗口在后台或关闭时 0 请求，绝不批量轮询多账号。</div>
+        <div>• <strong>纯离线隔离</strong>：WebView 禁外网导航；绝不读取客户端 SQLite / Token / Keychain。</div>
+        <div>• <strong>切号不设上限</strong>：不拦截切换次数；请在官方客户端正常退出旧会话再登新号。</div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-xs" id="btnOpenAppeal" type="button">官方申诉页 ↗</button>
+        <button class="btn btn-primary btn-sm" id="btnOkSafety" type="button">知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="confirmModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" style="max-width:380px;">
+      <div class="modal-head"><h2 id="confirmTitle">确认操作</h2><button class="btn btn-xs" id="btnCloseConfirm" type="button">关闭</button></div>
+      <div class="modal-body"><p id="confirmDesc" style="margin:0; font-size:13px; color:var(--text-secondary);"></p></div>
+      <div class="modal-foot" style="justify-content:flex-end;">
+        <button class="btn btn-sm" id="btnCancelConfirm" type="button">取消</button>
+        <button class="btn btn-sm" id="btnDoConfirm" type="button" style="background:var(--red-solid); border-color:transparent; color:#fff;">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'antigravity_local_quota_v5';
+      const LEGACY_V4_KEY = 'antigravity_local_quota_v4';
+      const DAY_MS = 24 * 60 * 60 * 1000;
+      const HOUR_MS = 60 * 60 * 1000;
+      const FIVE_HOUR_MS = 5 * HOUR_MS;
+      const DAY_NAMES = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+      const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
+      const MAX_LOG = 200;
+
+      // ==================== PURE HELPERS & V5 MODEL ====================
+      function clampPct(v, fallback) {
+        const n = Number(v);
+        return Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : fallback;
+      }
+      function normalizeIso(v) {
+        if (!v) return null;
+        const d = new Date(v);
+        return isNaN(d.getTime()) ? null : d.toISOString();
+      }
+      function normalizeTier(t) {
+        const s = String(t || '').toUpperCase();
+        if (s.indexOf('ULTRA') !== -1) return 'ULTRA';
+        if (s.indexOf('FREE') !== -1) return 'FREE';
+        return 'PRO';
+      }
+      function normalizeStatus(s) {
+        const str = String(s || '');
+        if (str.indexOf('用完') !== -1 || str.indexOf('耗尽') !== -1) return '已用完';
+        if (str.indexOf('冷却') !== -1 || str.indexOf('申诉') !== -1 || str.indexOf('封禁') !== -1) return '冷却中';
+        return '正常可用';
+      }
+
+      function createDefaultState() {
+        const now = Date.now();
+        const nowIso = new Date(now).toISOString();
+        const isoAfter = function (ms) { return new Date(now + ms).toISOString(); };
+        const w1 = isoAfter(15 * HOUR_MS + 24 * 60 * 1000);
+        const s1 = isoAfter(3 * HOUR_MS + 18 * 60 * 1000);
+        const w2 = isoAfter(4 * DAY_MS + 6 * HOUR_MS);
+        return {
+          version: 5,
+          theme: 'light',
+          showClaude: false,
+          autoSyncOnFocus: true,
+          strategyMode: 'fefo',
+          sortMode: 'smart',
+          activeAccountId: 'demo-1',
+          updatedAt: nowIso,
+          lastAgySyncAt: null,
+          usageLog: [],
+          accounts: [
+            {
+              id: 'demo-1',
+              email: 'demo-pro-1@example.com',
+              tier: 'PRO',
+              status: '正常可用',
+              gWeek: 84,
+              cWeek: 92,
+              g5h: 76,
+              c5h: 95,
+              quotaUpdatedAt: nowIso,
+              cycleDays: 7,
+              timerStarted: true,
+              nextResetAt: w1,
+              shortTimerStarted: true,
+              shortNextResetAt: s1,
+              lastUsedAt: nowIso,
+              lastSyncSource: 'agy',
+              rawModels: [
+                { name: 'Gemini Models', bucket: 'weekly', fraction: 84.32, resetTime: w1 },
+                { name: 'Gemini Models', bucket: '5h', fraction: 76.18, resetTime: s1 },
+                { name: 'Claude and GPT models', bucket: 'weekly', fraction: 92.4, resetTime: w1 },
+                { name: 'Claude and GPT models', bucket: '5h', fraction: 95.1, resetTime: s1 }
+              ],
+              note: '示例主号（可清空或覆盖）'
+            },
+            {
+              id: 'demo-2',
+              email: 'demo-pro-2@example.com',
+              tier: 'PRO',
+              status: '正常可用',
+              gWeek: 100,
+              cWeek: 100,
+              g5h: 100,
+              c5h: 100,
+              quotaUpdatedAt: nowIso,
+              cycleDays: 7,
+              timerStarted: true,
+              nextResetAt: w2,
+              shortTimerStarted: false,
+              shortNextResetAt: null,
+              lastUsedAt: null,
+              lastSyncSource: 'agy',
+              rawModels: [],
+              note: '错峰备用 PRO'
+            },
+            {
+              id: 'demo-3',
+              email: 'demo-pro-3@example.com',
+              tier: 'PRO',
+              status: '正常可用',
+              gWeek: 100,
+              cWeek: 100,
+              g5h: 100,
+              c5h: 100,
+              quotaUpdatedAt: null,
+              cycleDays: 7,
+              timerStarted: false,
+              nextResetAt: null,
+              shortTimerStarted: false,
+              shortNextResetAt: null,
+              lastUsedAt: null,
+              lastSyncSource: null,
+              rawModels: [],
+              note: '未开启计时'
+            },
+            {
+              id: 'demo-4',
+              email: 'demo-free@example.com',
+              tier: 'FREE',
+              status: '正常可用',
+              gWeek: 100,
+              cWeek: 100,
+              g5h: 100,
+              c5h: 100,
+              quotaUpdatedAt: null,
+              cycleDays: 7,
+              timerStarted: false,
+              nextResetAt: null,
+              shortTimerStarted: false,
+              shortNextResetAt: null,
+              lastUsedAt: null,
+              lastSyncSource: null,
+              rawModels: [],
+              note: '轻任务备用'
+            }
+          ]
+        };
+      }
+
+      function normalizeState(raw) {
+        const base = createDefaultState();
+        if (!raw || typeof raw !== 'object') return base;
+        const rawList = Array.isArray(raw.accounts) ? raw.accounts : base.accounts;
+        const accounts = rawList.map(function (a, i) {
+          const gWeek = clampPct(a.gWeek !== undefined ? a.gWeek : a.quota, 100);
+          const cWeek = clampPct(a.cWeek, 100);
+          const g5h = clampPct(a.g5h, 100);
+          const c5h = clampPct(a.c5h, 100);
+          const resetIso = normalizeIso(a.nextResetAt !== undefined ? a.nextResetAt : a.gWeekResetAt);
+          const timerStarted = a.timerStarted === true ? Boolean(resetIso) : (raw.version >= 4 ? false : Boolean(resetIso));
+          const shortResetIso = normalizeIso(a.shortNextResetAt);
+          const shortTimerStarted = a.shortTimerStarted === true && Boolean(shortResetIso);
+          const cycleDays = Number(a.cycleDays) === 5 ? 5 : 7;
+          const src = (a.lastSyncSource === 'agy' || a.lastSyncSource === 'ocr' || a.lastSyncSource === 'manual') ? a.lastSyncSource : null;
+          return {
+            id: String(a.id || ('acc-' + (i + 1) + '-' + Date.now())),
+            email: String(a.email || ('账号 ' + (i + 1))).trim(),
+            tier: normalizeTier(a.tier),
+            status: normalizeStatus(a.status),
+            gWeek: gWeek, cWeek: cWeek, g5h: g5h, c5h: c5h,
+            quotaUpdatedAt: normalizeIso(a.quotaUpdatedAt),
+            cycleDays: cycleDays,
+            timerStarted: timerStarted,
+            nextResetAt: timerStarted ? resetIso : null,
+            shortTimerStarted: shortTimerStarted,
+            shortNextResetAt: shortTimerStarted ? shortResetIso : null,
+            lastUsedAt: normalizeIso(a.lastUsedAt || a.lastUsed),
+            lastSyncSource: src,
+            rawModels: Array.isArray(a.rawModels) ? a.rawModels.slice(0, 24) : [],
+            note: String(a.note !== undefined ? a.note : (a.notes || '')).trim()
+          };
+        });
+        const mode = (raw.strategyMode === 'stagger' || raw.strategyMode === 'balanced' || raw.strategyMode === 'fefo') ? raw.strategyMode : 'fefo';
+        return {
+          version: 5,
+          theme: raw.theme === 'dark' ? 'dark' : 'light',
+          showClaude: Boolean(raw.showClaude),
+          autoSyncOnFocus: raw.autoSyncOnFocus === undefined ? true : Boolean(raw.autoSyncOnFocus),
+          strategyMode: mode,
+          sortMode: raw.sortMode === 'manual' ? 'manual' : 'smart',
+          activeAccountId: typeof raw.activeAccountId === 'string' ? raw.activeAccountId : null,
+          updatedAt: normalizeIso(raw.updatedAt),
+          lastAgySyncAt: normalizeIso(raw.lastAgySyncAt),
+          usageLog: Array.isArray(raw.usageLog) ? raw.usageLog.slice(-MAX_LOG) : [],
+          accounts: accounts
+        };
+      }
+
+      function isDualBucket(acc) { return acc.tier === 'PRO' || acc.tier === 'ULTRA'; }
+      function isShortThrottled(acc) { return isDualBucket(acc) && acc.g5h <= 0 && acc.gWeek > 0; }
+
+      function getTimerInfo(started, iso, nowMs) {
+        if (!started || !iso) return { mode: 'unstarted', text: '未开始', compact: '未开始', soon: false, diffMs: Infinity };
+        const t = new Date(iso).getTime();
+        if (!Number.isFinite(t)) return { mode: 'unstarted', text: '未开始', compact: '未开始', soon: false, diffMs: Infinity };
+        const diff = t - (nowMs || Date.now());
+        if (diff <= 0) return { mode: 'ready', text: '已到期 · 确认', compact: '已到期', soon: false, diffMs: diff };
+        const sec = Math.floor(diff / 1000);
+        const days = Math.floor(sec / 86400);
+        const hrs = Math.floor((sec % 86400) / 3600);
+        const mins = Math.floor((sec % 3600) / 60);
+        const s = sec % 60;
+        const pad = function (n) { return String(n).padStart(2, '0'); };
+        const text = days > 0 ? (days + '天 ' + pad(hrs) + ':' + pad(mins) + ':' + pad(s)) : (pad(hrs) + ':' + pad(mins) + ':' + pad(s));
+        const compact = days > 0 ? (days + '天' + hrs + 'h') : (pad(hrs) + ':' + pad(mins) + ':' + pad(s));
+        return { mode: 'running', text: text, compact: compact, soon: diff <= DAY_MS, diffMs: diff };
+      }
+
+      function analyzeStagger(accounts, nowMs) {
+        const now = new Date(nowMs || Date.now());
+        const proAll = accounts.filter(isDualBucket);
+        const countsByDay = [0, 0, 0, 0, 0, 0, 0];
+        const unstartedPro = [];
+        proAll.forEach(function (a) {
+          if (a.timerStarted && a.nextResetAt) {
+            const d = new Date(a.nextResetAt);
+            if (!isNaN(d.getTime())) countsByDay[d.getDay()]++;
+          } else unstartedPro.push(a);
+        });
+        const crowdedDays = WEEK_ORDER.filter(function (dn) { return countsByDay[dn] >= 2; });
+        const todayDn = now.getDay();
+        let bestDayOffset = 0, bestScore = Infinity;
+        for (let off = 0; off < 7; off++) {
+          const dn = (todayDn + off) % 7;
+          const score = countsByDay[dn] * 10 + (countsByDay[(dn + 6) % 7] + countsByDay[(dn + 1) % 7]) * 2 + off * 0.1;
+          if (score < bestScore) { bestScore = score; bestDayOffset = off; }
+        }
+        const bestDate = new Date((nowMs || Date.now()) + bestDayOffset * DAY_MS);
+        const bestActivateDayName = bestDayOffset === 0 ? '今天' : (DAY_NAMES[bestDate.getDay()] + '（' + bestDayOffset + '天后）');
+        return {
+          proTotal: proAll.length, runningCount: proAll.length - unstartedPro.length,
+          unstartedPro: unstartedPro, countsByDay: countsByDay, crowdedDays: crowdedDays,
+          canActivateToday: countsByDay[todayDn] === 0, bestDayOffset: bestDayOffset, bestActivateDayName: bestActivateDayName
+        };
+      }
+
+      function evaluateStrategy(currentState, nowMs) {
+        const now = nowMs || Date.now();
+        const mode = currentState.strategyMode || 'fefo';
+        const accounts = currentState.accounts || [];
+        const stagger = analyzeStagger(accounts, now);
+        const eligible = accounts.filter(function (a) {
+          return a.status === '正常可用' && a.gWeek > 0 && !isShortThrottled(a);
+        });
+        if (!eligible.length) {
+          return { recommended: null, mode: mode, stagger: stagger, reason: '暂无即时可用账号，请等待刷新或改用 API Key。' };
+        }
+        const label = function (a) { return a.email.split('@')[0]; };
+        if (mode === 'balanced') {
+          const ranked = eligible.slice().sort(function (a, b) {
+            const aEff = isDualBucket(a) ? Math.min(a.g5h, a.gWeek) : a.gWeek;
+            const bEff = isDualBucket(b) ? Math.min(b.g5h, b.gWeek) : b.gWeek;
+            if (bEff !== aEff) return bEff - aEff;
+            const rank = function (t) { return t === 'ULTRA' ? 3 : (t === 'PRO' ? 2 : 1); };
+            if (rank(b.tier) !== rank(a.tier)) return rank(b.tier) - rank(a.tier);
+            return b.gWeek - a.gWeek;
+          });
+          const top = ranked[0];
+          const eff = isDualBucket(top) ? Math.min(top.g5h, top.gWeek) : top.gWeek;
+          return { recommended: top, mode: mode, stagger: stagger, reason: '<strong>' + label(top) + '</strong> 最充裕（可用 ' + eff + '%），适合重度长任务' };
+        }
+        if (mode === 'stagger') {
+          if (stagger.unstartedPro.length > 0 && stagger.canActivateToday) {
+            const pick = stagger.unstartedPro.find(function (a) { return eligible.indexOf(a) !== -1; });
+            if (pick) return { recommended: pick, mode: mode, stagger: stagger, reason: '今天暂无 PRO 刷新，可开窗 <strong>' + label(pick) + '</strong> 拉开 7 天节奏' };
+          }
+          const running = eligible.filter(function (a) { return a.timerStarted && a.nextResetAt; }).sort(function (a, b) {
+            return new Date(a.nextResetAt).getTime() - new Date(b.nextResetAt).getTime();
+          });
+          if (running.length) {
+            const top = running[0];
+            const ti = getTimerInfo(top.timerStarted, top.nextResetAt, now);
+            return { recommended: top, mode: mode, stagger: stagger, reason: '今日刷新位已占，暂不新开；先用临期的 <strong>' + label(top) + '</strong>（剩 ' + ti.compact + '）' };
+          }
+        }
+        const runningFefo = eligible.filter(function (a) { return a.timerStarted && a.nextResetAt; }).sort(function (a, b) {
+          const td = new Date(a.nextResetAt).getTime() - new Date(b.nextResetAt).getTime();
+          return Math.abs(td) > 60000 ? td : (b.gWeek - a.gWeek);
+        });
+        if (runningFefo.length) {
+          const top = runningFefo[0];
+          const ti = getTimerInfo(top.timerStarted, top.nextResetAt, now);
+          const tail = ti.diffMs <= 0 ? '已到期，先确认刷新' : ('剩 ' + ti.compact + ' 周刷新，先用完 ' + top.gWeek + '% 避免清零');
+          return { recommended: top, mode: mode, stagger: stagger, reason: '<strong>' + label(top) + '</strong> ' + tail };
+        }
+        const fallback = eligible.slice().sort(function (a, b) {
+          const rank = function (t) { return t === 'ULTRA' ? 3 : (t === 'PRO' ? 2 : 1); };
+          return rank(b.tier) !== rank(a.tier) ? rank(b.tier) - rank(a.tier) : b.gWeek - a.gWeek;
+        })[0];
+        return { recommended: fallback, mode: mode, stagger: stagger, reason: '暂无计时中的账号，建议先启用 <strong>' + label(fallback) + '</strong>（' + fallback.tier + '）' };
+      }
+
+      function estimateBurnRate(acc, usageLog, nowMs) {
+        if (!acc || !Array.isArray(usageLog)) return null;
+        const now = nowMs || Date.now();
+        const snaps = usageLog.filter(function (e) {
+          return e && e.accountId === acc.id && typeof e.gWeek === 'number' && typeof e.ts === 'number' && (now - e.ts) <= 7 * DAY_MS;
+        }).sort(function (a, b) { return a.ts - b.ts; });
+        if (snaps.length < 2) return null;
+        let totalDrop = 0, totalHours = 0;
+        for (let i = 1; i < snaps.length; i++) {
+          const dPct = snaps[i - 1].gWeek - snaps[i].gWeek;
+          const dHrs = (snaps[i].ts - snaps[i - 1].ts) / HOUR_MS;
+          if (dPct > 0 && dHrs > 0.05) { totalDrop += dPct; totalHours += dHrs; }
+        }
+        if (totalDrop <= 0 || totalHours <= 0.1) return null;
+        const pctPerDay = (totalDrop / totalHours) * 24;
+        const daysLeft = acc.gWeek / pctPerDay;
+        if (!Number.isFinite(daysLeft) || daysLeft <= 0) return null;
+        return { pctPerDay: Math.round(pctPerDay * 10) / 10, daysLeft: Math.round(daysLeft * 10) / 10 };
+      }
+
+      // ==================== PARSERS ====================
+      function extractEmail(text) {
+        if (!text) return null;
+        const m = String(text).match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/);
+        return m ? m[0].toLowerCase() : null;
+      }
+      function parseRelativeDurationMs(str) {
+        if (!str) return null;
+        const s = String(str).toLowerCase();
+        let totalMs = 0, matched = false;
+        [
+          [/(\d+)\s*(?:days?|d|天|日)/g, DAY_MS],
+          [/(\d+)\s*(?:hours?|hrs?|h|小时|时)/g, HOUR_MS],
+          [/(\d+)\s*(?:minutes?|mins?|m|分钟|分)/g, 60 * 1000]
+        ].forEach(function (pair) {
+          let m;
+          while ((m = pair[0].exec(s)) !== null) { totalMs += Number(m[1]) * pair[1]; matched = true; }
+        });
+        return matched && totalMs > 0 ? totalMs : null;
+      }
+      function parseResetTimeToIso(str, nowMs) {
+        if (!str) return null;
+        const raw = String(str).trim();
+        const isoMatch = raw.match(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?(?:\.\d+)?Z?/);
+        if (isoMatch) {
+          const d = new Date(isoMatch[0]);
+          if (!isNaN(d.getTime())) return d.toISOString();
+        }
+        const dateMatch = raw.match(/(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})\s+(\d{1,2}):(\d{2})/);
+        if (dateMatch) {
+          const d = new Date(Number(dateMatch[1]), Number(dateMatch[2]) - 1, Number(dateMatch[3]), Number(dateMatch[4]), Number(dateMatch[5]));
+          if (!isNaN(d.getTime())) return d.toISOString();
+        }
+        const rel = parseRelativeDurationMs(raw);
+        return rel ? new Date((nowMs || Date.now()) + rel).toISOString() : null;
+      }
+
+      function parseAgyPayload(rawOutput, statusOutput, format, nowMs) {
+        const result = {
+          source: 'agy', email: null,
+          gWeek: null, gWeekResetAt: null, g5h: null, g5hResetAt: null,
+          cWeek: null, cWeekResetAt: null, c5h: null, c5hResetAt: null,
+          rawModels: [], rawText: String(rawOutput || '')
+        };
+        if (statusOutput) {
+          const sm = String(statusOutput).match(/Signed in as\s+([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/i);
+          result.email = sm ? sm[1].toLowerCase() : extractEmail(statusOutput);
+        }
+        if (format === 'json' || String(rawOutput || '').trim().startsWith('{')) {
+          try {
+            const obj = JSON.parse(rawOutput);
+            if (!result.email && typeof obj.email === 'string') result.email = obj.email.toLowerCase();
+            const groups = obj && obj.command && obj.command.data && Array.isArray(obj.command.data.groups)
+              ? obj.command.data.groups
+              : (Array.isArray(obj.groups) ? obj.groups : []);
+            groups.forEach(function (g) {
+              const gName = String(g.name || '').toLowerCase();
+              const isGemini = gName.indexOf('gemini') !== -1;
+              const isThirdParty = gName.indexOf('claude') !== -1 || gName.indexOf('gpt') !== -1 || gName.indexOf('3p') !== -1;
+              (Array.isArray(g.buckets) ? g.buckets : []).forEach(function (b) {
+                const win = String(b.window || b.id || b.name || '').toLowerCase();
+                const isWeekly = win.indexOf('week') !== -1;
+                const is5h = win.indexOf('5h') !== -1 || win.indexOf('five hour') !== -1 || win.indexOf('5-hour') !== -1;
+                let pct = null;
+                if (typeof b.remaining_fraction === 'number') pct = clampPct(b.remaining_fraction * 100, 100);
+                else if (typeof b.remaining_percent === 'number') pct = clampPct(b.remaining_percent, 100);
+                else if (typeof b.remainingPercent === 'number') pct = clampPct(b.remainingPercent, 100);
+                const resetIso = normalizeIso(b.reset_time || b.resetTime) || parseResetTimeToIso(b.description || '', nowMs);
+                if (pct !== null) {
+                  result.rawModels.push({
+                    name: String(g.name || '') + ' · ' + String(b.name || b.window || ''),
+                    bucket: is5h ? '5h' : (isWeekly ? 'weekly' : 'other'),
+                    pct: pct,
+                    fraction: typeof b.remaining_fraction === 'number' ? Math.round(b.remaining_fraction * 10000) / 100 : null,
+                    resetAt: resetIso
+                  });
+                }
+                if (isGemini && isWeekly && pct !== null) { result.gWeek = pct; if (resetIso) result.gWeekResetAt = resetIso; }
+                else if (isGemini && is5h && pct !== null) { result.g5h = pct; if (resetIso) result.g5hResetAt = resetIso; }
+                else if (isThirdParty && isWeekly && pct !== null) { result.cWeek = pct; if (resetIso) result.cWeekResetAt = resetIso; }
+                else if (isThirdParty && is5h && pct !== null) { result.c5h = pct; if (resetIso) result.c5hResetAt = resetIso; }
+              });
+            });
+            if (result.rawModels.length > 0) {
+              result.rawText = obj.response || JSON.stringify(obj.command ? obj.command.data : obj, null, 2);
+              return result;
+            }
+            if (typeof obj.response === 'string' && obj.response.trim()) {
+              const fb = parseOcrText(obj.response, nowMs);
+              fb.source = 'agy'; fb.email = result.email || fb.email;
+              return fb;
+            }
+          } catch (e) {}
+        }
+        const tp = parseOcrText(rawOutput, nowMs);
+        tp.source = 'agy'; tp.email = result.email || tp.email;
+        return tp;
+      }
+
+      function parseOcrText(text, nowMs) {
+        const now = nowMs || Date.now();
+        const raw = String(text || '');
+        const lines = raw.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+        const result = {
+          source: 'ocr', email: extractEmail(raw),
+          gWeek: null, gWeekResetAt: null, g5h: null, g5hResetAt: null,
+          cWeek: null, cWeekResetAt: null, c5h: null, c5hResetAt: null,
+          rawModels: [], rawText: raw
+        };
+        let ctxGroup = 'gemini', ctxBucket = null;
+        lines.forEach(function (line, idx) {
+          const low = line.toLowerCase();
+          if (low.indexOf('claude') !== -1 || low.indexOf('gpt') !== -1 || low.indexOf('anthropic') !== -1 || low.indexOf('third-party') !== -1) ctxGroup = '3p';
+          else if (low.indexOf('gemini') !== -1) ctxGroup = 'gemini';
+
+          const labelPart = low.replace(/(?:resets?\s+in|刷新于|will\s+fully\s+refresh\s+in)[\s\S]*$/i, '');
+          let localBucket = null;
+          if (/week|7[\s\-]?d|每周|周配额|周限额|周上限/.test(labelPart)) localBucket = 'weekly';
+          else if (/(?:^|\b|\s)5[\s\-]?h(?:ours?)?(?:\b|\s|$)|five[\s\-]?hour|5\s*小时/.test(labelPart)) localBucket = '5h';
+
+          const bucket = localBucket || ctxBucket;
+          if (localBucket) ctxBucket = localBucket;
+          const pctMatch = line.match(/(\d{1,3}(?:\.\d+)?)\s*%/);
+          const resetIso = parseResetTimeToIso(line, now) || (lines[idx + 1] && !lines[idx + 1].match(/%/) ? parseResetTimeToIso(lines[idx + 1], now) : null);
+
+          if (pctMatch) {
+            let pct = clampPct(parseFloat(pctMatch[1]), 100);
+            const isUsed = /\bused\b|已用|已消耗/.test(low) && !/remaining|left|剩余/.test(low);
+            if (isUsed) pct = clampPct(100 - pct, 0);
+            const targetBucket = bucket || (result.gWeek === null ? 'weekly' : '5h');
+            result.rawModels.push({
+              name: (ctxGroup === '3p' ? 'Claude/GPT' : 'Gemini') + ' · ' + (targetBucket === '5h' ? '5h' : 'weekly'),
+              bucket: targetBucket, pct: pct, fraction: null, resetAt: resetIso
+            });
+            if (ctxGroup === 'gemini' && targetBucket === 'weekly' && result.gWeek === null) { result.gWeek = pct; if (resetIso) result.gWeekResetAt = resetIso; }
+            else if (ctxGroup === 'gemini' && targetBucket === '5h' && result.g5h === null) { result.g5h = pct; if (resetIso) result.g5hResetAt = resetIso; }
+            else if (ctxGroup === '3p' && targetBucket === 'weekly' && result.cWeek === null) { result.cWeek = pct; if (resetIso) result.cWeekResetAt = resetIso; }
+            else if (ctxGroup === '3p' && targetBucket === '5h' && result.c5h === null) { result.c5h = pct; if (resetIso) result.c5hResetAt = resetIso; }
+            ctxBucket = null;
+          } else if (resetIso && bucket) {
+            if (ctxGroup === 'gemini' && bucket === 'weekly' && !result.gWeekResetAt) result.gWeekResetAt = resetIso;
+            if (ctxGroup === 'gemini' && bucket === '5h' && !result.g5hResetAt) result.g5hResetAt = resetIso;
+            if (ctxGroup === '3p' && bucket === 'weekly' && !result.cWeekResetAt) result.cWeekResetAt = resetIso;
+            if (ctxGroup === '3p' && bucket === '5h' && !result.c5hResetAt) result.c5hResetAt = resetIso;
+          }
+        });
+        return result;
+      }
+
+      window.__AGQ_TEST__ = {
+        createDefaultState: createDefaultState,
+        normalizeState: normalizeState,
+        evaluateStrategy: evaluateStrategy,
+        analyzeStagger: analyzeStagger,
+        parseAgyPayload: parseAgyPayload,
+        parseOcrText: parseOcrText,
+        parseRelativeDurationMs: parseRelativeDurationMs,
+        estimateBurnRate: estimateBurnRate
+      };
+
+      // ==================== NATIVE BRIDGE ====================
+      const isNative = Boolean(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.nativeBridge);
+      const pendingCalls = {};
+      let callSeq = 1;
+      window.__nativeResolve = function (reqId, payload) {
+        const entry = pendingCalls[reqId];
+        if (!entry) return;
+        delete pendingCalls[reqId];
+        entry.resolve(payload);
+      };
+      window.__nativeEvent = function (name) {
+        if (name === 'menu-sync-agy') handleSyncAgy(false);
+        else if (name === 'menu-sync-clipboard') handleClipboardOcr();
+        else if (name === 'menu-choose-json') handleBindOpenFile();
+        else if (name === 'menu-choose-agy') handleChooseAgyBinary();
+        else if (name === 'app-became-active') {
+          if (state.autoSyncOnFocus && agyAvailable && !isSyncing) handleSyncAgy(true);
+        }
+      };
+      function nativeCall(method, params) {
+        if (!isNative) return Promise.resolve({ ok: false, reason: 'not_native' });
+        const reqId = 'req-' + (callSeq++);
+        return new Promise(function (resolve) {
+          pendingCalls[reqId] = { resolve: resolve };
+          window.webkit.messageHandlers.nativeBridge.postMessage({ reqId: reqId, method: method, params: params || {} });
+        });
+      }
+
+      // ==================== STATE & UTILS ====================
+      let state = createDefaultState();
+      let boundJsonPath = '';
+      let agyAvailable = false;
+      let agyPath = '';
+      let cooldownRemaining = 0;
+      let cooldownTimer = null;
+      let isSyncing = false;
+      let saveTimer = null;
+      let confirmAction = null;
+      let currentSyncDraft = null;
+      let lastSaveClock = '';
+
+      function escapeHtml(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+      function fmtClock(d) {
+        const dt = d || new Date();
+        return String(dt.getHours()).padStart(2, '0') + ':' + String(dt.getMinutes()).padStart(2, '0');
+      }
+      function fmtExactReset(iso) {
+        if (!iso) return '';
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return '';
+        return DAY_NAMES[d.getDay()] + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' 刷新';
+      }
+      function fmtShortClock(iso) {
+        if (!iso) return '';
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return '';
+        return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      }
+      function fmtDateTime(iso) {
+        if (!iso) return '未记录';
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return '未记录';
+        return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      }
+      function fmtFreshness(iso) {
+        if (!iso) return { text: '未校准', stale: true };
+        const diff = Date.now() - new Date(iso).getTime();
+        if (!Number.isFinite(diff) || diff < 0) return { text: '刚刚', stale: false };
+        const mins = Math.floor(diff / 60000);
+        if (mins < 2) return { text: '刚刚同步', stale: false };
+        if (mins < 60) return { text: mins + ' 分钟前', stale: false };
+        const hrs = Math.floor(mins / 60);
+        if (hrs < 24) return { text: hrs + ' 小时前', stale: false };
+        return { text: Math.floor(hrs / 24) + ' 天前待校准', stale: true };
+      }
+      function toDatetimeLocal(iso) {
+        if (!iso) return '';
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return '';
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') +
+          'T' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      }
+      function getTodayStr() {
+        const d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+      function fillColor(pct, isShort) {
+        if (pct < 20) return 'red';
+        if (pct < 50) return 'amber';
+        return isShort ? 'blue' : 'green';
+      }
+      function pctClass(pct) { return pct < 20 ? 'low' : (pct < 50 ? 'mid' : ''); }
+      function shortName(acc) { return (acc && acc.email ? acc.email.split('@')[0] : '账号'); }
+
+      function showToast(msg) {
+        const wrap = document.getElementById('toastWrap');
+        const el = document.createElement('div');
+        el.className = 'toast'; el.textContent = msg;
+        wrap.appendChild(el);
+        requestAnimationFrame(function () { el.classList.add('show'); });
+        setTimeout(function () {
+          el.classList.remove('show');
+          setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 200);
+        }, 2500);
+      }
+
+      function pushLog(type, acc, detail) {
+        state.usageLog.push({
+          date: getTodayStr(), ts: Date.now(), type: type,
+          accountId: acc ? acc.id : null, email: acc ? acc.email : '',
+          gWeek: acc ? acc.gWeek : null, g5h: acc ? acc.g5h : null, detail: detail || ''
+        });
+        if (state.usageLog.length > MAX_LOG) state.usageLog = state.usageLog.slice(-MAX_LOG);
+      }
+      function getTodayDistinctIds() {
+        const today = getTodayStr(), set = new Set();
+        state.usageLog.forEach(function (e) {
+          if (e && e.date === today && e.accountId && (e.type === 'switch' || e.type === 'sync' || !e.type)) set.add(e.accountId);
+        });
+        return Array.from(set);
+      }
+
+      function updateFooterDisk(mode, errText) {
+        const dot = document.getElementById('footDot');
+        const txt = document.getElementById('footPath');
+        const name = boundJsonPath ? boundJsonPath.split('/').pop() : '浏览器缓存';
+        if (mode === 'writing') { dot.className = 'dot busy'; txt.textContent = '保存中…'; }
+        else if (mode === 'err') { dot.className = 'dot err'; txt.textContent = errText || '保存失败'; }
+        else { dot.className = 'dot ok'; txt.textContent = name + (lastSaveClock ? ' · ' + lastSaveClock : ''); }
+      }
+
+      function scheduleSave() {
+        state.updatedAt = new Date().toISOString();
+        try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        if (!isNative) { lastSaveClock = fmtClock(); updateFooterDisk('ok'); return; }
+        if (saveTimer) clearTimeout(saveTimer);
+        updateFooterDisk('writing');
+        saveTimer = setTimeout(async function () {
+          saveTimer = null;
+          const res = await nativeCall('saveState', { state: state });
+          if (res && res.ok) { boundJsonPath = res.jsonPath || boundJsonPath; lastSaveClock = fmtClock(); updateFooterDisk('ok'); }
+          else updateFooterDisk('err', (res && res.error) || '写入失败');
+        }, 280);
+      }
+
+      function updateAgyUI() {
+        const dot = document.getElementById('cliStatusDot');
+        const text = document.getElementById('cliStatusText');
+        const pill = document.getElementById('cliStatusPill');
+        const btn = document.getElementById('btnSyncAgy');
+        const lbl = document.getElementById('btnSyncAgyLabel');
+
+        btn.classList.toggle('spinning', isSyncing);
+        if (!isNative) {
+          dot.className = 'dot'; text.textContent = '预览模式'; btn.disabled = true; lbl.textContent = '刷新';
+        } else if (isSyncing) {
+          dot.className = 'dot busy'; text.textContent = '同步中…'; btn.disabled = true; lbl.textContent = '同步中';
+        } else if (!agyAvailable) {
+          dot.className = 'dot warn'; text.textContent = '未配 CLI'; pill.title = '点击刷新指定 agy 路径'; btn.disabled = false; lbl.textContent = '配置';
+        } else {
+          dot.className = state.autoSyncOnFocus ? 'dot ok' : 'dot';
+          text.textContent = state.autoSyncOnFocus ? '自动同步' : '手动同步';
+          pill.title = (agyPath ? agyPath + '\n' : '') +
+            (state.lastAgySyncAt ? ('上次同步：' + fmtDateTime(state.lastAgySyncAt) + '\n') : '') +
+            '打开与切回窗口自动同步（60s 冷却），后台 0 请求';
+          if (cooldownRemaining > 0) { btn.disabled = true; lbl.textContent = cooldownRemaining + 's'; }
+          else { btn.disabled = false; lbl.textContent = '刷新'; }
+        }
+        document.getElementById('autoSyncSwitch').classList.toggle('on', Boolean(state.autoSyncOnFocus));
+      }
+
+      function startCooldown(sec) {
+        cooldownRemaining = Math.max(0, Math.round(sec || 0));
+        if (cooldownTimer) clearInterval(cooldownTimer);
+        updateAgyUI();
+        if (cooldownRemaining <= 0) return;
+        cooldownTimer = setInterval(function () {
+          cooldownRemaining = Math.max(0, cooldownRemaining - 1);
+          updateAgyUI();
+          if (cooldownRemaining <= 0) { clearInterval(cooldownTimer); cooldownTimer = null; }
+        }, 1000);
+      }
+
+      function applyTheme() {
+        const dark = state.theme === 'dark';
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+        document.getElementById('themeIconSun').classList.toggle('hidden', dark);
+        document.getElementById('themeIconMoon').classList.toggle('hidden', !dark);
+        if (isNative) nativeCall('setWindowAppearance', { theme: dark ? 'dark' : 'light' });
+      }
+
+      // ==================== RENDERING ====================
+      function renderAll() {
+        const nowMs = Date.now();
+        const evalRes = evaluateStrategy(state, nowMs);
+
+        document.querySelectorAll('.seg-btn').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-strategy') === state.strategyMode);
+        });
+        document.getElementById('menuToggleClaudeLabel').textContent = state.showClaude ? '隐藏 Claude / GPT 配额' : '显示 Claude / GPT 配额';
+        document.getElementById('autoSyncSwitch').classList.toggle('on', Boolean(state.autoSyncOnFocus));
+
+        renderSummary(evalRes, nowMs);
+        renderAccountRows(evalRes.recommended ? evalRes.recommended.id : null, nowMs);
+        renderWeek(evalRes.stagger, nowMs);
+        document.getElementById('footTodayActive').textContent = '今日活跃 ' + getTodayDistinctIds().length + ' 个（不限次数）';
+      }
+
+      function renderSummary(evalRes, nowMs) {
+        const activeAcc = state.accounts.find(function (a) { return a.id === state.activeAccountId; }) || evalRes.recommended || state.accounts[0];
+        const liveDot = document.getElementById('sumLiveDot');
+        if (activeAcc) {
+          liveDot.style.background = activeAcc.id === state.activeAccountId ? 'var(--green-solid)' : 'var(--text-faint)';
+          liveDot.style.boxShadow = activeAcc.id === state.activeAccountId ? '0 0 0 3px var(--green-soft)' : 'none';
+          document.getElementById('sumActiveName').textContent = shortName(activeAcc);
+          const tier = document.getElementById('sumActiveTier');
+          tier.classList.remove('hidden');
+          tier.className = 'tag ' + (activeAcc.tier === 'ULTRA' ? 'tag-ultra' : (activeAcc.tier === 'PRO' ? 'tag-pro' : 'tag-free'));
+          tier.textContent = activeAcc.tier;
+
+          const items = [];
+          if (isDualBucket(activeAcc)) {
+            const st = getTimerInfo(activeAcc.shortTimerStarted, activeAcc.shortNextResetAt, nowMs);
+            const cls = st.mode === 'ready' ? 'green' : (st.mode === 'unstarted' ? 'muted' : (st.soon && st.diffMs < 3600000 ? 'amber' : ''));
+            items.push('<div class="hero-cd"><span class="hero-cd-k">5h</span><span class="hero-cd-p mono">' + activeAcc.g5h + '%</span><span class="hero-cd-v mono ' + cls + '" data-hero-short="' + escapeHtml(activeAcc.id) + '">' + escapeHtml(st.mode === 'ready' ? '已到期' : st.text) + '</span></div>');
+          }
+          const wt = getTimerInfo(activeAcc.timerStarted, activeAcc.nextResetAt, nowMs);
+          const wCls = wt.mode === 'ready' ? 'green' : (wt.mode === 'unstarted' ? 'muted' : (wt.soon ? 'amber' : ''));
+          items.push('<div class="hero-cd"><span class="hero-cd-k">周</span><span class="hero-cd-p mono">' + activeAcc.gWeek + '%</span><span class="hero-cd-v mono ' + wCls + '" data-hero-week="' + escapeHtml(activeAcc.id) + '">' + escapeHtml(wt.mode === 'ready' ? '已到期' : wt.text) + '</span></div>');
+          document.getElementById('sumActiveTimers').innerHTML = items.join('');
+        } else {
+          liveDot.style.background = 'var(--text-faint)';
+          liveDot.style.boxShadow = 'none';
+          document.getElementById('sumActiveName').textContent = '暂无账号';
+          const tier = document.getElementById('sumActiveTier');
+          tier.classList.add('hidden');
+          document.getElementById('sumActiveTimers').innerHTML = '';
+        }
+
+        document.getElementById('sumRecReason').innerHTML = evalRes.reason;
+        const btnRec = document.getElementById('btnApplyRec');
+        if (evalRes.recommended && evalRes.recommended.id !== state.activeAccountId) {
+          btnRec.classList.remove('hidden');
+          btnRec.setAttribute('data-id', evalRes.recommended.id);
+        } else btnRec.classList.add('hidden');
+
+        const avail = state.accounts.filter(function (a) { return a.status === '正常可用' && a.gWeek > 0 && !isShortThrottled(a); }).length;
+        const soon = state.accounts.filter(function (a) {
+          if (!a.timerStarted || !a.nextResetAt) return false;
+          const d = new Date(a.nextResetAt).getTime() - nowMs;
+          return d <= DAY_MS;
+        }).length;
+        const unstarted = state.accounts.filter(function (a) { return !a.timerStarted || !a.nextResetAt; }).length;
+        document.getElementById('kpiAvail').textContent = avail + '/' + state.accounts.length;
+        document.getElementById('kpiSoon').textContent = String(soon);
+        document.getElementById('kpiUnstarted').textContent = String(unstarted);
+      }
+
+      function getExactFractionTitle(acc, bucket) {
+        if (!acc || !Array.isArray(acc.rawModels)) return '';
+        const hit = acc.rawModels.find(function (m) {
+          return m && m.bucket === bucket && String(m.name || '').toLowerCase().indexOf('gemini') !== -1 && typeof m.fraction === 'number';
+        });
+        return hit ? ('精确剩余 ' + hit.fraction.toFixed(2) + '%') : '';
+      }
+
+      function sortAccountsForDisplay(accounts, activeId, mode, nowMs) {
+        if (mode === 'manual') return accounts.slice();
+        const rankOf = function (a) {
+          if (a.id === activeId) return 0; // 当前在线始终置顶
+          if (a.gWeek <= 0 || a.status === '已用完' || isShortThrottled(a)) return 5;
+          const wt = getTimerInfo(a.timerStarted, a.nextResetAt, nowMs);
+          if (wt.mode === 'ready' || (isDualBucket(a) && getTimerInfo(a.shortTimerStarted, a.shortNextResetAt, nowMs).mode === 'ready')) return 1;
+          if (wt.mode === 'running' && wt.soon) return 2;
+          if (wt.mode === 'running') return 3;
+          return isDualBucket(a) ? 4 : 4.5;
+        };
+        return accounts.slice().sort(function (a, b) {
+          const ra = rankOf(a), rb = rankOf(b);
+          if (ra !== rb) return ra - rb;
+          if (ra === 2 || ra === 3) {
+            return new Date(a.nextResetAt).getTime() - new Date(b.nextResetAt).getTime();
+          }
+          return 0;
+        });
+      }
+
+      function copyTextReliable(text) {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast('✓ 已复制 ' + text);
+          }).catch(function () {
+            fallbackCopy(text);
+          });
+          return;
+        }
+        fallbackCopy(text);
+      }
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); showToast('✓ 已复制 ' + text); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      function renderAccountRows(recId, nowMs) {
+        const sortBtn = document.getElementById('btnToggleSort');
+        if (sortBtn) sortBtn.textContent = state.sortMode === 'smart' ? '智能排序 ⇅' : '固定顺序 ⇅';
+        const displayList = sortAccountsForDisplay(state.accounts, state.activeAccountId, state.sortMode, nowMs);
+        if (displayList.length === 0) {
+          document.getElementById('accountRows').innerHTML =
+            '<div class="empty-state">' +
+              '<div class="empty-state-title">还没有添加任何账号</div>' +
+              '<div class="empty-state-desc">点击右上角「同步」自动导入官方 Antigravity 当前登录的账号，或手动添加账号开始跟踪 5h 与周配额倒计时。</div>' +
+              '<div class="empty-state-actions">' +
+                '<button class="btn btn-sm btn-accent" type="button" data-action="empty-sync">同步当前账号</button>' +
+                '<button class="btn btn-sm" type="button" data-action="empty-add">＋ 新增账号</button>' +
+              '</div>' +
+            '</div>';
+          return;
+        }
+        document.getElementById('accountRows').innerHTML = displayList.map(function (acc) {
+          const isActive = acc.id === state.activeAccountId;
+          const isRec = acc.id === recId && !isActive;
+          const dual = isDualBucket(acc);
+          const throttled = isShortThrottled(acc);
+          const wt = getTimerInfo(acc.timerStarted, acc.nextResetAt, nowMs);
+          const st = dual ? getTimerInfo(acc.shortTimerStarted, acc.shortNextResetAt, nowMs) : { mode: 'unstarted' };
+          const isReady = wt.mode === 'ready' || st.mode === 'ready';
+          const fresh = fmtFreshness(acc.quotaUpdatedAt);
+          const burn = estimateBurnRate(acc, state.usageLog, nowMs);
+
+          const tierCls = acc.tier === 'ULTRA' ? 'tag-ultra' : (acc.tier === 'PRO' ? 'tag-pro' : 'tag-free');
+          const statusTag = throttled ? '<span class="tag tag-throttle">5h限流</span>'
+            : ((acc.gWeek <= 0 || acc.status === '已用完') ? '<span class="tag tag-exhausted">已耗尽</span>'
+            : (isRec ? '<span class="tag tag-rec">推荐</span>' : ''));
+
+          const subRight = burn ? ('续航~' + burn.daysLeft + '天') : (acc.note ? escapeHtml(acc.note) : '<span class="' + (fresh.stale ? 'stale' : '') + '">' + escapeHtml(fresh.text) + '</span>');
+
+          // Col 2: 5h bucket
+          let col5h = '';
+          if (dual) {
+            const title5h = getExactFractionTitle(acc, '5h');
+            let cdHtml = '';
+            if (st.mode === 'ready') cdHtml = '<button class="cd-pill ready" type="button" data-action="confirm-5h-reset" data-id="' + escapeHtml(acc.id) + '">已到期 · 回满</button>';
+            else if (st.mode === 'running') cdHtml = '<span class="cd-pill ' + (acc.g5h <= 0 || st.diffMs <= 3600000 ? 'soon' : 'running') + '" data-cd-5h="' + escapeHtml(acc.id) + '">' + escapeHtml(st.text) + '</span>';
+            else cdHtml = '<span class="cd-pill idle">未触发</span>';
+            const sFoot = state.showClaude ? ('Claude/GPT 5h: ' + acc.c5h + '%') : (st.mode === 'running' ? fmtExactReset(acc.shortNextResetAt) : '5h 滚动窗口');
+            col5h =
+              '<div class="c-bucket">' +
+                '<div class="b-top"><span class="b-pct mono ' + pctClass(acc.g5h) + '"' + (title5h ? ' title="' + escapeHtml(title5h) + '"' : '') + '>' + acc.g5h + '%</span>' + cdHtml + '</div>' +
+                '<div class="track"><div class="fill ' + fillColor(acc.g5h, true) + '" style="width:' + acc.g5h + '%;"></div></div>' +
+                '<div class="b-foot"><span>' + escapeHtml(sFoot) + '</span></div>' +
+              '</div>';
+          } else {
+            col5h = '<div class="free-hint">仅周配额窗口</div>';
+          }
+
+          // Col 3: Weekly bucket (primary focal countdown)
+          const titleW = getExactFractionTitle(acc, 'weekly');
+          let wCdHtml = '';
+          if (wt.mode === 'ready') wCdHtml = '<button class="cd-pill week ready" type="button" data-action="reset-week-standby" data-id="' + escapeHtml(acc.id) + '">已到期 · 确认刷新</button>';
+          else if (wt.mode === 'running') wCdHtml = '<span class="cd-pill week ' + (wt.soon ? 'soon' : 'running') + '" data-cd-week="' + escapeHtml(acc.id) + '">' + escapeHtml(wt.text) + '</span>';
+          else wCdHtml = '<button class="cd-pill unstarted" type="button" data-action="start-week-timer" data-id="' + escapeHtml(acc.id) + '">未开始 · 开启' + acc.cycleDays + '天</button>';
+
+          const wFootLeft = wt.mode === 'running' ? fmtExactReset(acc.nextResetAt) : (wt.mode === 'ready' ? '点击上方徽章确认恢复满血' : ('周期 ' + acc.cycleDays + ' 天'));
+          const wFootRight = state.showClaude ? ('Claude周 ' + acc.cWeek + '%') : '';
+
+          const colWeek =
+            '<div class="c-bucket">' +
+              '<div class="b-top"><span class="b-pct mono ' + pctClass(acc.gWeek) + '"' + (titleW ? ' title="' + escapeHtml(titleW) + '"' : '') + '>' + acc.gWeek + '%</span>' + wCdHtml + '</div>' +
+              '<div class="track"><div class="fill ' + fillColor(acc.gWeek, false) + '" style="width:' + acc.gWeek + '%;"></div></div>' +
+              '<div class="b-foot"><span>' + escapeHtml(wFootLeft) + '</span><span>' + escapeHtml(wFootRight) + '</span></div>' +
+            '</div>';
+
+          return '<div class="acc-row' + (isActive ? ' is-active' : '') + (isReady ? ' is-ready' : '') + (throttled ? ' is-throttled' : '') + '" data-row-id="' + escapeHtml(acc.id) + '">' +
+            '<div class="c-id">' +
+              '<div class="c-id-top">' +
+                (isActive ? '<span class="live-dot" title="当前在线"></span>' : '') +
+                '<span class="c-name">' + escapeHtml(shortName(acc)) + '</span>' +
+                '<span class="tag ' + tierCls + '">' + escapeHtml(acc.tier) + '</span>' +
+                statusTag +
+              '</div>' +
+              '<div class="c-id-sub"><span class="copy-email" data-action="copy-email" data-id="' + escapeHtml(acc.id) + '" title="点击复制邮箱">' + escapeHtml(acc.email) + '</span><span>·</span><span>' + subRight + '</span></div>' +
+            '</div>' +
+            col5h +
+            colWeek +
+            '<div class="c-act">' +
+              (isActive ? '<span class="active-text">使用中</span>' : '<button class="btn btn-sm btn-accent" type="button" data-action="mark-used" data-id="' + escapeHtml(acc.id) + '">设为当前</button>') +
+              '<button class="btn btn-sm" type="button" data-action="edit" data-id="' + escapeHtml(acc.id) + '">调整</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      function renderWeek(stagger, nowMs) {
+        const now = new Date(nowMs);
+        const today = now.getDay();
+        document.getElementById('weekTodayLabel').textContent = (now.getMonth() + 1) + '月' + now.getDate() + '日 · ' + DAY_NAMES[today];
+
+        const tip = document.getElementById('weekStaggerTip');
+        const nextBtn = document.getElementById('btnQuickStartNext');
+        if (stagger.crowdedDays.length) tip.textContent = '⚠️ 刷新扎堆：' + stagger.crowdedDays.map(function (d) { return DAY_NAMES[d]; }).join('、');
+        else if (stagger.unstartedPro.length) tip.textContent = '分布均匀 · 下个未开窗 PRO 建议 ' + stagger.bestActivateDayName + ' 启用';
+        else tip.textContent = '分布均匀 · 全部 PRO 均在周期内';
+
+        if (stagger.unstartedPro.length) {
+          const n = stagger.unstartedPro[0];
+          nextBtn.classList.remove('hidden');
+          nextBtn.textContent = '开启 ' + shortName(n) + ' →';
+          nextBtn.setAttribute('data-id', n.id);
+        } else nextBtn.classList.add('hidden');
+
+        document.getElementById('weekGrid').innerHTML = WEEK_ORDER.map(function (dn) {
+          const items = state.accounts.filter(function (a) {
+            if (!a.timerStarted || !a.nextResetAt) return false;
+            const d = new Date(a.nextResetAt);
+            return !isNaN(d.getTime()) && d.getDay() === dn;
+          });
+          const crowded = stagger.countsByDay[dn] >= 2;
+          const body = items.length ? items.map(function (acc) {
+            const ti = getTimerInfo(acc.timerStarted, acc.nextResetAt, nowMs);
+            return '<div class="w-item' + (ti.mode === 'ready' ? ' ready' : '') + '" data-action="edit" data-id="' + escapeHtml(acc.id) + '">' +
+              '<span class="w-item-name">' + escapeHtml(shortName(acc)) + '</span>' +
+              '<span class="w-item-time mono">' + escapeHtml(ti.mode === 'ready' ? '到期' : fmtShortClock(acc.nextResetAt)) + '</span>' +
+              '</div>';
+          }).join('') : '<div class="w-empty">—</div>';
+          return '<div class="w-day' + (dn === today ? ' today' : '') + (crowded ? ' crowded' : '') + '">' +
+            '<div class="w-day-head"><span>' + DAY_NAMES[dn] + '</span>' + (dn === today ? '<span>今</span>' : (crowded ? '<span>扎堆</span>' : '')) + '</div>' +
+            body + '</div>';
+        }).join('');
+      }
+
+      // 纯本地 1 秒跳秒刷新（绝不触发网络或 CLI）
+      function startTick() {
+        setInterval(function () {
+          const nowMs = Date.now();
+          let flipped = false;
+          state.accounts.forEach(function (acc) {
+            if (acc.timerStarted && acc.nextResetAt) {
+              const wt = getTimerInfo(acc.timerStarted, acc.nextResetAt, nowMs);
+              const el = document.querySelector('[data-cd-week="' + acc.id + '"]');
+              const hEl = document.querySelector('[data-hero-week="' + acc.id + '"]');
+              if (el) el.textContent = wt.text;
+              if (hEl) hEl.textContent = wt.mode === 'ready' ? '已到期' : wt.text;
+              if (wt.mode === 'ready' && el) flipped = true;
+            }
+            if (isDualBucket(acc) && acc.shortTimerStarted && acc.shortNextResetAt) {
+              const st = getTimerInfo(acc.shortTimerStarted, acc.shortNextResetAt, nowMs);
+              const el = document.querySelector('[data-cd-5h="' + acc.id + '"]');
+              const hEl = document.querySelector('[data-hero-short="' + acc.id + '"]');
+              if (el) el.textContent = st.text;
+              if (hEl) hEl.textContent = st.mode === 'ready' ? '已到期' : st.text;
+              if (st.mode === 'ready' && el) flipped = true;
+            }
+          });
+          if (flipped) renderAll();
+        }, 1000);
+      }
+
+      // ==================== SYNC ACTIONS ====================
+      function applyDraftToAccount(acc, draft, setActive, logTag) {
+        if (draft.gWeek !== null) {
+          acc.gWeek = clampPct(draft.gWeek, acc.gWeek);
+          if (acc.gWeek === 0) acc.status = '已用完';
+          else if (acc.status === '已用完') acc.status = '正常可用';
+        }
+        const weekIso = normalizeIso(draft.gWeekResetAt);
+        if (weekIso) { acc.timerStarted = true; acc.nextResetAt = weekIso; }
+        if (draft.g5h !== null) acc.g5h = clampPct(draft.g5h, acc.g5h);
+        const shortIso = normalizeIso(draft.g5hResetAt);
+        if (shortIso) { acc.shortTimerStarted = true; acc.shortNextResetAt = shortIso; }
+        else if (acc.g5h < 100 && !acc.shortTimerStarted) { acc.shortTimerStarted = true; acc.shortNextResetAt = new Date(Date.now() + FIVE_HOUR_MS).toISOString(); }
+        if (draft.cWeek !== null) acc.cWeek = clampPct(draft.cWeek, acc.cWeek);
+        if (draft.c5h !== null) acc.c5h = clampPct(draft.c5h, acc.c5h);
+
+        acc.quotaUpdatedAt = new Date().toISOString();
+        acc.lastSyncSource = draft.source || 'manual';
+        if (Array.isArray(draft.rawModels) && draft.rawModels.length) acc.rawModels = draft.rawModels;
+        if (setActive) { state.activeAccountId = acc.id; acc.lastUsedAt = acc.quotaUpdatedAt; }
+        pushLog('sync', acc, logTag + ' 周' + acc.gWeek + '%' + (isDualBucket(acc) ? ' / 5h ' + acc.g5h + '%' : ''));
+      }
+
+      async function handleSyncAgy(isAuto) {
+        if (!isNative) return;
+        if (!agyAvailable) { if (!isAuto) await handleChooseAgyBinary(); return; }
+        if (isSyncing) return;
+        if (!isAuto && cooldownRemaining > 0) { showToast('冷却中，' + cooldownRemaining + 's 后可再次刷新'); return; }
+
+        isSyncing = true; updateAgyUI();
+        const res = await nativeCall('syncFromAgy', { isAuto: Boolean(isAuto) });
+        isSyncing = false;
+
+        if (res && res.reason === 'skipped_cooldown') { updateAgyUI(); return; }
+        if (res && typeof res.cooldownRemaining === 'number') startCooldown(res.cooldownRemaining);
+        else updateAgyUI();
+
+        if (!res || !res.ok) { if (!isAuto) showToast((res && res.error) || '同步失败'); return; }
+        state.lastAgySyncAt = res.syncedAt || new Date().toISOString();
+        const draft = parseAgyPayload(res.raw, res.statusOutput, res.format, Date.now());
+        const matched = draft.email ? state.accounts.find(function (a) { return a.email.toLowerCase() === draft.email.toLowerCase(); }) : null;
+        if (matched && (draft.gWeek !== null || draft.g5h !== null)) {
+          const prevActive = state.activeAccountId;
+          applyDraftToAccount(matched, draft, true, isAuto ? '自动同步' : '手动同步');
+          scheduleSave(); renderAll();
+          const verb = (prevActive && prevActive !== matched.id) ? '已切换至 ' : '已同步 ';
+          showToast('✓ ' + verb + shortName(matched) + ' · ' + (isDualBucket(matched) ? '5h ' + matched.g5h + '% / ' : '') + '周 ' + matched.gWeek + '%');
+        } else if (!isAuto) {
+          openSyncPreview(draft, '官方 agy usage');
+        }
+      }
+
+      async function handleClipboardOcr() {
+        closeMoreMenu();
+        if (!isNative) { document.getElementById('pasteModal').classList.add('open'); return; }
+        showToast('正在离线识别剪贴板…');
+        const res = await nativeCall('readClipboardForSync');
+        if (!res || !res.ok) { showToast((res && res.error) || '剪贴板无有效内容'); return; }
+        openSyncPreview(parseOcrText(res.text, Date.now()), res.source === 'clipboard-text' ? '剪贴板文本' : '离线 Vision OCR');
+      }
+      async function handleImageFileOcr() {
+        closeMoreMenu();
+        if (!isNative) return;
+        const res = await nativeCall('ocrImageFile');
+        if (!res || res.cancelled) return;
+        if (!res.ok) { showToast(res.error || '识别失败'); return; }
+        openSyncPreview(parseOcrText(res.text, Date.now()), '截图离线 OCR');
+      }
+      async function handleChooseAgyBinary() {
+        closeMoreMenu();
+        const res = await nativeCall('chooseAgyBinary');
+        if (res && res.ok) { agyAvailable = true; agyPath = res.agyPath; updateAgyUI(); showToast('已指定 agy CLI'); }
+        else if (res && res.error) showToast(res.error);
+      }
+      async function handleBindOpenFile() {
+        closeMoreMenu();
+        if (!isNative) return;
+        const res = await nativeCall('chooseJsonFile', { mode: 'open' });
+        if (!res || res.cancelled) return;
+        if (!res.ok) { showToast(res.error || '打开失败'); return; }
+        boundJsonPath = res.jsonPath;
+        if (res.state && Array.isArray(res.state.accounts)) { state = normalizeState(res.state); applyTheme(); renderAll(); }
+        lastSaveClock = fmtClock(); updateFooterDisk('ok');
+        showToast('已绑定：' + boundJsonPath.split('/').pop());
+      }
+      async function handleBindNewFile() {
+        closeMoreMenu();
+        if (!isNative) return;
+        const res = await nativeCall('chooseJsonFile', { mode: 'save' });
+        if (!res || res.cancelled) return;
+        if (!res.ok) { showToast(res.error || '创建失败'); return; }
+        boundJsonPath = res.jsonPath; scheduleSave();
+      }
+
+      // ==================== MODALS & EVENTS ====================
+      const moreMenu = document.getElementById('moreMenu');
+      function closeMoreMenu() { moreMenu.classList.remove('open'); document.getElementById('btnMoreMenu').setAttribute('aria-expanded', 'false'); }
+
+      function openSyncPreview(draft, sourceLabel) {
+        currentSyncDraft = draft;
+        const sel = document.getElementById('syncTargetSelect');
+        const hit = draft.email ? state.accounts.find(function (a) { return a.email.toLowerCase() === draft.email.toLowerCase(); }) : null;
+        sel.innerHTML = state.accounts.map(function (a) {
+          return '<option value="' + escapeHtml(a.id) + '">' + escapeHtml(a.email) + ' [' + a.tier + ']' + (hit && hit.id === a.id ? '（已匹配）' : '') + '</option>';
+        }).join('') + '<option value="__new__">＋ 新增账号' + (draft.email ? ('：' + escapeHtml(draft.email)) : '') + '</option>';
+        sel.value = hit ? hit.id : (draft.email ? '__new__' : (state.activeAccountId || (state.accounts[0] && state.accounts[0].id) || '__new__'));
+        document.getElementById('syncNewEmailWrap').style.display = sel.value === '__new__' ? 'grid' : 'none';
+        document.getElementById('syncNewEmail').value = draft.email || '';
+        document.getElementById('syncNewTier').value = 'PRO';
+        document.getElementById('syncGWeek').value = draft.gWeek !== null ? draft.gWeek : '';
+        document.getElementById('syncGWeekReset').value = toDatetimeLocal(draft.gWeekResetAt);
+        document.getElementById('syncG5h').value = draft.g5h !== null ? draft.g5h : '';
+        document.getElementById('syncG5hReset').value = toDatetimeLocal(draft.g5hResetAt);
+        document.getElementById('syncCWeek').value = draft.cWeek !== null ? draft.cWeek : '';
+        document.getElementById('syncC5h').value = draft.c5h !== null ? draft.c5h : '';
+        document.getElementById('syncSourceLabel').textContent = '来源：' + sourceLabel;
+        document.getElementById('syncRawPreview').textContent = draft.rawText || '(无)';
+        document.getElementById('syncModal').classList.add('open');
+      }
+      function closeSyncModal() { document.getElementById('syncModal').classList.remove('open'); currentSyncDraft = null; }
+
+      function openEditModal(id) {
+        const isNew = !id;
+        const acc = isNew ? {
+          id: '', email: '', tier: 'PRO', status: '正常可用', gWeek: 100, cWeek: 100, g5h: 100, c5h: 100,
+          cycleDays: 7, nextResetAt: null, shortNextResetAt: null, rawModels: [], note: ''
+        } : state.accounts.find(function (a) { return a.id === id; });
+        if (!acc) return;
+        document.getElementById('editModalTitle').textContent = isNew ? '新增账号' : ('调整 · ' + shortName(acc));
+        document.getElementById('editId').value = acc.id;
+        document.getElementById('editEmail').value = acc.email;
+        document.getElementById('editTier').value = acc.tier;
+        document.getElementById('editStatus').value = acc.status;
+        document.getElementById('editCycleDays').value = String(acc.cycleDays || 7);
+        document.getElementById('editGWeek').value = acc.gWeek;
+        document.getElementById('editGWeekRange').value = acc.gWeek;
+        document.getElementById('editWeekValLabel').textContent = acc.gWeek + '%';
+        document.getElementById('editNextReset').value = toDatetimeLocal(acc.nextResetAt);
+        document.getElementById('editG5h').value = acc.g5h;
+        document.getElementById('editG5hRange').value = acc.g5h;
+        document.getElementById('edit5hValLabel').textContent = acc.g5h + '%';
+        document.getElementById('editShortNextReset').value = toDatetimeLocal(acc.shortNextResetAt);
+        document.getElementById('editCWeek').value = acc.cWeek;
+        document.getElementById('editC5h').value = acc.c5h;
+        document.getElementById('editNote').value = acc.note || '';
+        document.getElementById('editQuickWrap').style.display = isNew ? 'none' : 'flex';
+        document.getElementById('editQuick5h').style.display = isDualBucket(acc) ? 'flex' : 'none';
+        document.getElementById('btnDeleteInModal').classList.toggle('hidden', isNew);
+        const rmWrap = document.getElementById('editRawModelsWrap');
+        if (!isNew && Array.isArray(acc.rawModels) && acc.rawModels.length) {
+          rmWrap.classList.remove('hidden');
+          document.getElementById('editRawModels').innerHTML = acc.rawModels.map(function (m) {
+            return '<div class="model-row"><span>' + escapeHtml(m.name || '') + '</span><span class="mono"><strong>' + m.pct + '%</strong>' + (m.resetAt ? ' · ' + escapeHtml(fmtDateTime(m.resetAt)) : '') + '</span></div>';
+          }).join('');
+        } else rmWrap.classList.add('hidden');
+        document.getElementById('editModal').classList.add('open');
+      }
+      function closeEditModal() { document.getElementById('editModal').classList.remove('open'); }
+      function openConfirm(title, desc, fn) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmDesc').textContent = desc;
+        confirmAction = fn;
+        document.getElementById('confirmModal').classList.add('open');
+      }
+      function closeConfirm() { document.getElementById('confirmModal').classList.remove('open'); confirmAction = null; }
+      function renderLogs() {
+        const list = document.getElementById('logList');
+        if (!state.usageLog.length) { list.innerHTML = '<div style="color:var(--text-faint); text-align:center; padding:24px 0;">暂无记录</div>'; return; }
+        list.innerHTML = state.usageLog.slice().reverse().map(function (e) {
+          const t = e.type === 'sync' ? '同步' : (e.type === 'switch' ? '切号' : (e.type === 'quota' ? '配额' : '使用'));
+          return '<div class="log-item"><span><strong>[' + t + ']</strong> ' + escapeHtml((e.email || '').split('@')[0] || '系统') + (e.detail ? ' · ' + escapeHtml(e.detail) : '') + '</span><span class="mono" style="font-size:11px; color:var(--text-faint);">' + escapeHtml(fmtDateTime(e.ts)) + '</span></div>';
+        }).join('');
+      }
+
+      // Bindings
+      document.getElementById('titlebar').addEventListener('mousedown', function (e) {
+        if (!isNative || e.button !== 0 || e.target.closest('button, .seg, .popover-menu, .sync-status')) return;
+        nativeCall('performWindowDrag');
+      });
+      document.getElementById('btnSyncAgy').addEventListener('click', function () { handleSyncAgy(false); });
+      document.getElementById('btnThemeToggle').addEventListener('click', function () { state.theme = state.theme === 'dark' ? 'light' : 'dark'; applyTheme(); scheduleSave(); });
+      document.getElementById('btnMoreMenu').addEventListener('click', function (e) {
+        e.stopPropagation();
+        const open = moreMenu.classList.toggle('open');
+        e.currentTarget.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+      document.addEventListener('click', function (e) { if (!e.target.closest('.tb-right')) closeMoreMenu(); });
+
+      document.getElementById('menuToggleAutoSync').addEventListener('click', function () {
+        state.autoSyncOnFocus = !state.autoSyncOnFocus; scheduleSave(); updateAgyUI();
+        showToast(state.autoSyncOnFocus ? '已开启打开/切回窗口自动同步' : '已切换为手动同步');
+      });
+      document.getElementById('menuClipboardOcr').addEventListener('click', handleClipboardOcr);
+      document.getElementById('menuImageFileOcr').addEventListener('click', handleImageFileOcr);
+      document.getElementById('menuPasteText').addEventListener('click', function () { closeMoreMenu(); document.getElementById('pasteTextarea').value = ''; document.getElementById('pasteModal').classList.add('open'); });
+      document.getElementById('menuAddAccount').addEventListener('click', function () { closeMoreMenu(); openEditModal(''); });
+      document.getElementById('btnQuickAdd').addEventListener('click', function () { openEditModal(''); });
+      document.getElementById('menuToggleClaude').addEventListener('click', function () { state.showClaude = !state.showClaude; scheduleSave(); renderAll(); closeMoreMenu(); });
+      document.getElementById('menuOpenLogs').addEventListener('click', function () { closeMoreMenu(); renderLogs(); document.getElementById('logsModal').classList.add('open'); });
+      document.getElementById('footLogsBtn').addEventListener('click', function () { renderLogs(); document.getElementById('logsModal').classList.add('open'); });
+      document.getElementById('btnCloseLogs').addEventListener('click', function () { document.getElementById('logsModal').classList.remove('open'); });
+      document.getElementById('footSafetyBtn').addEventListener('click', function () { document.getElementById('safetyModal').classList.add('open'); });
+      document.getElementById('btnCloseSafety').addEventListener('click', function () { document.getElementById('safetyModal').classList.remove('open'); });
+      document.getElementById('btnOkSafety').addEventListener('click', function () { document.getElementById('safetyModal').classList.remove('open'); });
+      document.getElementById('btnOpenAppeal').addEventListener('click', function () {
+        if (isNative) nativeCall('openExternal', { url: 'https://antigravity.google.com/appeal' });
+        else window.open('https://antigravity.google.com/appeal', '_blank', 'noopener');
+      });
+      document.getElementById('menuBindOpen').addEventListener('click', handleBindOpenFile);
+      document.getElementById('menuBindNew').addEventListener('click', handleBindNewFile);
+      document.getElementById('menuRevealJson').addEventListener('click', function () { closeMoreMenu(); nativeCall('revealJsonFile'); });
+      document.getElementById('footRevealBtn').addEventListener('click', function () { if (isNative) nativeCall('revealJsonFile'); });
+      document.getElementById('menuChooseAgy').addEventListener('click', handleChooseAgyBinary);
+      document.getElementById('menuImport').addEventListener('click', function () { closeMoreMenu(); document.getElementById('importFileInput').click(); });
+      document.getElementById('importFileInput').addEventListener('change', function (e) {
+        const f = e.target.files && e.target.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = function () {
+          try {
+            const p = JSON.parse(String(r.result));
+            if (!p || !Array.isArray(p.accounts)) { showToast('JSON 无效'); return; }
+            state = normalizeState(p); scheduleSave(); applyTheme(); renderAll(); showToast('已导入 ' + state.accounts.length + ' 个账号');
+          } catch (err) { showToast('JSON 解析失败'); }
+          finally { e.target.value = ''; }
+        };
+        r.readAsText(f, 'utf-8');
+      });
+      document.getElementById('menuExport').addEventListener('click', async function () {
+        closeMoreMenu();
+        if (isNative) {
+          const res = await nativeCall('exportBackup', { state: state });
+          if (res && res.ok) showToast('已导出备份');
+          return;
+        }
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = 'antigravity-accounts-' + getTodayStr() + '.json';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      });
+      document.getElementById('menuClearAll').addEventListener('click', function () {
+        closeMoreMenu();
+        openConfirm('清空所有账号', '将清空当前列表、在线状态与流水记录（不影响官方客户端登录态），确定吗？', function () {
+          state.accounts = [];
+          state.activeAccountId = null;
+          state.usageLog = [];
+          scheduleSave(); renderAll(); showToast('已清空所有账号');
+        });
+      });
+      document.getElementById('menuResetAll').addEventListener('click', function () {
+        closeMoreMenu();
+        openConfirm('恢复示例账号', '恢复 4 个示例账号并清空当前计时与流水，确定吗？', function () {
+          const theme = state.theme; state = createDefaultState(); state.theme = theme;
+          scheduleSave(); renderAll(); showToast('已恢复示例账号');
+        });
+      });
+
+      function openStrategyHelp() {
+        const defs = [
+          {
+            id: 'fefo', name: '临期优先（默认推荐）', tag: '最省额度',
+            desc: '谁的周配额最先到期刷新、且还有余量，就先推荐用谁。',
+            tip: '口诀：快过期的牛奶先喝。避免某个号剩 50% 结果到点清零浪费。'
+          },
+          {
+            id: 'stagger', name: '错峰养号', tag: '防断档',
+            desc: '如果你今天还没有 PRO 账号到期槽位，会建议开一个没计时的 PRO 把刷新日分散到周一周二…避免几个号挤在同一天刷新。',
+            tip: '口诀：把鸡蛋放进不同星期。这样几乎每天都有满血号接力。'
+          },
+          {
+            id: 'balanced', name: '续航均衡', tag: '长任务最稳',
+            desc: '直接选当前 5h 和周配额里最低值最高的账号（比如 100% 满血号）。',
+            tip: '口诀：要跑大活先挑油最满的车。适合接下来要连续写很久代码的时候。'
+          }
+        ];
+        document.getElementById('strategyHelpBody').innerHTML = defs.map(function (d) {
+          const active = state.strategyMode === d.id;
+          return '<div class="strat-card' + (active ? ' active' : '') + '">' +
+            '<div class="strat-card-head">' +
+              '<div class="strat-card-title"><span>' + d.name + '</span><span class="tag ' + (active ? 'tag-pro' : 'tag-free') + '">' + d.tag + '</span></div>' +
+              (active ? '<span class="active-text">当前使用</span>' : '<button class="btn btn-xs btn-accent" type="button" data-pick-strategy="' + d.id + '">切换</button>') +
+            '</div>' +
+            '<div class="strat-card-desc">' + d.desc + '</div>' +
+            '<div class="strat-card-meta">' + d.tip + '</div>' +
+          '</div>';
+        }).join('');
+        document.getElementById('strategyModal').classList.add('open');
+      }
+
+      document.getElementById('btnStrategyHelp').addEventListener('click', openStrategyHelp);
+      document.getElementById('btnCloseStrategy').addEventListener('click', function () { document.getElementById('strategyModal').classList.remove('open'); });
+      document.getElementById('btnOkStrategy').addEventListener('click', function () { document.getElementById('strategyModal').classList.remove('open'); });
+      document.getElementById('strategyModal').addEventListener('click', function (e) { if (e.target === e.currentTarget) document.getElementById('strategyModal').classList.remove('open'); });
+      document.getElementById('strategyHelpBody').addEventListener('click', function (e) {
+        const btn = e.target.closest('[data-pick-strategy]'); if (!btn) return;
+        state.strategyMode = btn.getAttribute('data-pick-strategy') || 'fefo';
+        scheduleSave(); renderAll(); openStrategyHelp();
+      });
+      document.getElementById('btnToggleSort').addEventListener('click', function () {
+        state.sortMode = state.sortMode === 'smart' ? 'manual' : 'smart';
+        scheduleSave(); renderAll();
+        showToast(state.sortMode === 'smart' ? '已切换为智能排序（当前在线置顶）' : '已切换为固定顺序');
+      });
+
+      document.querySelectorAll('.seg-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () { state.strategyMode = btn.getAttribute('data-strategy') || 'fefo'; scheduleSave(); renderAll(); });
+      });
+      document.getElementById('btnApplyRec').addEventListener('click', function (e) {
+        const id = e.currentTarget.getAttribute('data-id');
+        const acc = state.accounts.find(function (a) { return a.id === id; }); if (!acc) return;
+        state.activeAccountId = id; acc.lastUsedAt = new Date().toISOString();
+        pushLog('switch', acc, '采纳策略推荐'); scheduleSave(); renderAll();
+        showToast('已切至 ' + shortName(acc));
+      });
+      document.getElementById('btnQuickStartNext').addEventListener('click', function (e) {
+        const id = e.currentTarget.getAttribute('data-id');
+        const acc = state.accounts.find(function (a) { return a.id === id; }); if (!acc) return;
+        acc.timerStarted = true; acc.nextResetAt = new Date(Date.now() + (acc.cycleDays === 5 ? 5 : 7) * DAY_MS).toISOString();
+        scheduleSave(); renderAll(); showToast('已开启 ' + shortName(acc) + ' 的周倒计时');
+      });
+
+      // Row double click
+      document.getElementById('accountRows').addEventListener('dblclick', function (e) {
+        const row = e.target.closest('[data-row-id]');
+        if (!row || e.target.closest('button')) return;
+        openEditModal(row.getAttribute('data-row-id'));
+      });
+
+      // Drag drop screenshot OCR
+      const dragOverlay = document.getElementById('dragOverlay');
+      let dragDepth = 0;
+      document.addEventListener('dragenter', function (e) { if (!isNative) return; e.preventDefault(); dragDepth++; dragOverlay.classList.add('show'); });
+      document.addEventListener('dragover', function (e) { if (isNative) e.preventDefault(); });
+      document.addEventListener('dragleave', function () { dragDepth = Math.max(0, dragDepth - 1); if (dragDepth === 0) dragOverlay.classList.remove('show'); });
+      document.addEventListener('drop', function (e) {
+        dragDepth = 0; dragOverlay.classList.remove('show'); if (!isNative) return; e.preventDefault();
+        const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (!f || !f.type.startsWith('image/')) return;
+        const r = new FileReader();
+        r.onload = async function () {
+          showToast('正在离线识别截图…');
+          const res = await nativeCall('ocrImageDataUrl', { dataUrl: String(r.result) });
+          if (!res || !res.ok) { showToast((res && res.error) || '识别失败'); return; }
+          openSyncPreview(parseOcrText(res.text, Date.now()), '拖放截图离线 OCR');
+        };
+        r.readAsDataURL(f);
+      });
+
+      // Delegated actions
+      document.body.addEventListener('click', function (e) {
+        const btn = e.target.closest('[data-action]'); if (!btn) return;
+        const action = btn.getAttribute('data-action');
+        if (action === 'empty-sync') { handleSyncAgy(false); return; }
+        if (action === 'empty-add') { openEditModal(null); return; }
+        const id = btn.getAttribute('data-id');
+        const acc = state.accounts.find(function (a) { return a.id === id; }); if (!acc) return;
+        const nowIso = new Date().toISOString();
+        if (action === 'edit') openEditModal(id);
+        else if (action === 'copy-email') { copyTextReliable(acc.email); }
+        else if (action === 'mark-used') { state.activeAccountId = id; acc.lastUsedAt = nowIso; pushLog('switch', acc, '手动设为当前'); scheduleSave(); renderAll(); showToast('当前账号：' + shortName(acc)); }
+        else if (action === 'start-week-timer') { acc.timerStarted = true; acc.nextResetAt = new Date(Date.now() + (acc.cycleDays === 5 ? 5 : 7) * DAY_MS).toISOString(); scheduleSave(); renderAll(); }
+        else if (action === 'confirm-5h-reset') { acc.g5h = 100; acc.c5h = 100; acc.shortTimerStarted = false; acc.shortNextResetAt = null; acc.quotaUpdatedAt = nowIso; pushLog('quota', acc, '5h确认回满'); scheduleSave(); renderAll(); showToast('5h 已回满'); }
+        else if (action === 'reset-week-standby') { acc.gWeek = 100; acc.cWeek = 100; acc.g5h = 100; acc.c5h = 100; acc.status = '正常可用'; acc.quotaUpdatedAt = nowIso; acc.timerStarted = false; acc.nextResetAt = null; acc.shortTimerStarted = false; acc.shortNextResetAt = null; pushLog('quota', acc, '周刷新满血'); scheduleSave(); renderAll(); showToast('已恢复满血'); }
+      });
+
+      // Edit modal bindings
+      document.getElementById('editG5hRange').addEventListener('input', function (e) { const v = clampPct(e.target.value, 0); document.getElementById('editG5h').value = v; document.getElementById('edit5hValLabel').textContent = v + '%'; });
+      document.getElementById('editGWeekRange').addEventListener('input', function (e) { const v = clampPct(e.target.value, 0); document.getElementById('editGWeek').value = v; document.getElementById('editWeekValLabel').textContent = v + '%'; });
+      document.getElementById('editG5h').addEventListener('input', function (e) { const v = clampPct(e.target.value, 0); document.getElementById('editG5hRange').value = v; document.getElementById('edit5hValLabel').textContent = v + '%'; });
+      document.getElementById('editGWeek').addEventListener('input', function (e) { const v = clampPct(e.target.value, 0); document.getElementById('editGWeekRange').value = v; document.getElementById('editWeekValLabel').textContent = v + '%'; });
+      document.getElementById('editQuickWrap').addEventListener('click', function (e) {
+        const btn = e.target.closest('[data-qact]'); if (!btn) return;
+        const act = btn.getAttribute('data-qact');
+        const setW = function (v) { document.getElementById('editGWeek').value = v; document.getElementById('editGWeekRange').value = v; document.getElementById('editWeekValLabel').textContent = v + '%'; };
+        const set5 = function (v) { document.getElementById('editG5h').value = v; document.getElementById('editG5hRange').value = v; document.getElementById('edit5hValLabel').textContent = v + '%'; };
+        if (act === 'step-5h') set5(clampPct(Number(document.getElementById('editG5h').value) + Number(btn.getAttribute('data-delta')), 0));
+        else if (act === 'zero-5h') { set5(0); if (!document.getElementById('editShortNextReset').value) document.getElementById('editShortNextReset').value = toDatetimeLocal(new Date(Date.now() + FIVE_HOUR_MS).toISOString()); }
+        else if (act === 'confirm-5h-reset') { set5(100); document.getElementById('editShortNextReset').value = ''; }
+        else if (act === 'start-5h-timer') document.getElementById('editShortNextReset').value = toDatetimeLocal(new Date(Date.now() + FIVE_HOUR_MS).toISOString());
+        else if (act === 'clear-5h-timer') document.getElementById('editShortNextReset').value = '';
+        else if (act === 'step-week') setW(clampPct(Number(document.getElementById('editGWeek').value) + Number(btn.getAttribute('data-delta')), 0));
+        else if (act === 'zero-week') { setW(0); document.getElementById('editStatus').value = '已用完'; }
+        else if (act === 'reset-week-standby') { setW(100); set5(100); document.getElementById('editStatus').value = '正常可用'; document.getElementById('editNextReset').value = ''; document.getElementById('editShortNextReset').value = ''; }
+        else if (act === 'reset-week-restart') { const d = Number(document.getElementById('editCycleDays').value) === 5 ? 5 : 7; setW(100); set5(100); document.getElementById('editStatus').value = '正常可用'; document.getElementById('editNextReset').value = toDatetimeLocal(new Date(Date.now() + d * DAY_MS).toISOString()); document.getElementById('editShortNextReset').value = ''; }
+        else if (act === 'start-week-timer') { const d = Number(document.getElementById('editCycleDays').value) === 5 ? 5 : 7; document.getElementById('editNextReset').value = toDatetimeLocal(new Date(Date.now() + d * DAY_MS).toISOString()); }
+        else if (act === 'clear-week-timer') document.getElementById('editNextReset').value = '';
+      });
+      document.getElementById('btnCloseEdit').addEventListener('click', closeEditModal);
+      document.getElementById('btnCancelEdit').addEventListener('click', closeEditModal);
+      document.getElementById('editModal').addEventListener('click', function (e) { if (e.target === e.currentTarget) closeEditModal(); });
+      document.getElementById('btnDeleteInModal').addEventListener('click', function () {
+        const id = document.getElementById('editId').value;
+        const acc = state.accounts.find(function (a) { return a.id === id; }); if (!acc) return;
+        closeEditModal();
+        openConfirm('删除账号', '确定移除「' + acc.email + '」吗？', function () {
+          state.accounts = state.accounts.filter(function (x) { return x.id !== id; });
+          if (state.activeAccountId === id) state.activeAccountId = null;
+          scheduleSave(); renderAll();
+        });
+      });
+      document.getElementById('editForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const id = document.getElementById('editId').value;
+        const email = document.getElementById('editEmail').value.trim(); if (!email) return;
+        const nextResetAt = normalizeIso(document.getElementById('editNextReset').value);
+        const shortNextResetAt = normalizeIso(document.getElementById('editShortNextReset').value);
+        const gWeek = clampPct(document.getElementById('editGWeek').value, 100);
+        const g5h = clampPct(document.getElementById('editG5h').value, 100);
+        let statusVal = document.getElementById('editStatus').value;
+        if (gWeek === 0) statusVal = '已用完';
+        else if (statusVal === '已用完' && gWeek > 0) statusVal = '正常可用';
+        const payload = {
+          email: email, tier: document.getElementById('editTier').value, status: statusVal,
+          cycleDays: Number(document.getElementById('editCycleDays').value) === 5 ? 5 : 7,
+          gWeek: gWeek, g5h: g5h, cWeek: clampPct(document.getElementById('editCWeek').value, 100), c5h: clampPct(document.getElementById('editC5h').value, 100),
+          timerStarted: Boolean(nextResetAt), nextResetAt: nextResetAt,
+          shortTimerStarted: Boolean(shortNextResetAt), shortNextResetAt: shortNextResetAt,
+          note: document.getElementById('editNote').value.trim(), quotaUpdatedAt: new Date().toISOString(), lastSyncSource: 'manual'
+        };
+        if (id) {
+          const acc = state.accounts.find(function (a) { return a.id === id; });
+          if (acc) { Object.assign(acc, payload); pushLog('quota', acc, '手动调整 周' + acc.gWeek + '%'); }
+        } else state.accounts.push(Object.assign({ id: 'acc-' + Date.now(), lastUsedAt: null, rawModels: [] }, payload));
+        scheduleSave(); closeEditModal(); renderAll(); showToast('已保存 ' + email.split('@')[0]);
+      });
+
+      document.getElementById('syncTargetSelect').addEventListener('change', function (e) { document.getElementById('syncNewEmailWrap').style.display = e.target.value === '__new__' ? 'grid' : 'none'; });
+      document.getElementById('btnCloseSync').addEventListener('click', closeSyncModal);
+      document.getElementById('btnCancelSync').addEventListener('click', closeSyncModal);
+      document.getElementById('btnApplySync').addEventListener('click', function () {
+        const sel = document.getElementById('syncTargetSelect').value;
+        let acc = null;
+        if (sel === '__new__') {
+          const email = document.getElementById('syncNewEmail').value.trim(); if (!email) { showToast('请填写邮箱'); return; }
+          acc = { id: 'acc-' + Date.now(), email: email, tier: document.getElementById('syncNewTier').value, status: '正常可用', gWeek: 100, cWeek: 100, g5h: 100, c5h: 100, quotaUpdatedAt: null, cycleDays: 7, timerStarted: false, nextResetAt: null, shortTimerStarted: false, shortNextResetAt: null, lastUsedAt: null, lastSyncSource: null, rawModels: [], note: '' };
+          state.accounts.push(acc);
+        } else acc = state.accounts.find(function (a) { return a.id === sel; });
+        if (!acc) return;
+        const draft = {
+          source: currentSyncDraft ? currentSyncDraft.source : 'manual',
+          gWeek: document.getElementById('syncGWeek').value !== '' ? Number(document.getElementById('syncGWeek').value) : null,
+          gWeekResetAt: document.getElementById('syncGWeekReset').value || null,
+          g5h: document.getElementById('syncG5h').value !== '' ? Number(document.getElementById('syncG5h').value) : null,
+          g5hResetAt: document.getElementById('syncG5hReset').value || null,
+          cWeek: document.getElementById('syncCWeek').value !== '' ? Number(document.getElementById('syncCWeek').value) : null,
+          c5h: document.getElementById('syncC5h').value !== '' ? Number(document.getElementById('syncC5h').value) : null,
+          rawModels: currentSyncDraft ? currentSyncDraft.rawModels : []
+        };
+        applyDraftToAccount(acc, draft, document.getElementById('syncSetActive').checked, draft.source === 'agy' ? 'CLI同步' : 'OCR同步');
+        closeSyncModal(); scheduleSave(); renderAll();
+      });
+
+      document.getElementById('btnClosePaste').addEventListener('click', function () { document.getElementById('pasteModal').classList.remove('open'); });
+      document.getElementById('btnCancelPaste').addEventListener('click', function () { document.getElementById('pasteModal').classList.remove('open'); });
+      document.getElementById('btnParsePasted').addEventListener('click', function () {
+        const t = document.getElementById('pasteTextarea').value.trim(); if (!t) return;
+        document.getElementById('pasteModal').classList.remove('open');
+        openSyncPreview(parseOcrText(t, Date.now()), '粘贴文本');
+      });
+      document.getElementById('btnCloseConfirm').addEventListener('click', closeConfirm);
+      document.getElementById('btnCancelConfirm').addEventListener('click', closeConfirm);
+      document.getElementById('btnDoConfirm').addEventListener('click', function () { const fn = confirmAction; closeConfirm(); if (typeof fn === 'function') fn(); });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          closeEditModal(); closeConfirm(); closeSyncModal(); closeMoreMenu();
+          document.getElementById('pasteModal').classList.remove('open');
+          document.getElementById('logsModal').classList.remove('open');
+          document.getElementById('safetyModal').classList.remove('open');
+          document.getElementById('strategyModal').classList.remove('open');
+          return;
+        }
+        const tag = (document.activeElement && document.activeElement.tagName) || '';
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'v' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(tag) && isNative) {
+          e.preventDefault(); handleClipboardOcr();
+        }
+      });
+
+      // 供预览截图验证脚本注入演示数据（不影响正常使用）
+      window.__AGQ_APPLY_DEMO__ = function (demoState) {
+        state = normalizeState(demoState);
+        applyTheme();
+        renderAll();
+      };
+
+      // ==================== INIT ====================
+      async function init() {
+        if (isNative) {
+          const res = await nativeCall('initState');
+          if (res && res.ok) {
+            boundJsonPath = res.jsonPath || '';
+            agyAvailable = Boolean(res.agyAvailable);
+            agyPath = res.agyPath || '';
+            if (res.state && Array.isArray(res.state.accounts)) state = normalizeState(res.state);
+            lastSaveClock = fmtClock();
+            updateFooterDisk('ok');
+            startCooldown(res.cooldownRemaining || 0);
+          } else updateFooterDisk('err', (res && res.error) || '初始化失败');
+        } else {
+          try {
+            const raw = window.localStorage.getItem(STORAGE_KEY) || window.localStorage.getItem(LEGACY_V4_KEY);
+            if (raw) state = normalizeState(JSON.parse(raw));
+          } catch (e) {}
+          updateFooterDisk('ok');
+          updateAgyUI();
+        }
+        applyTheme();
+        renderAll();
+        startTick();
+
+        // 打开 App 时若开启了自动同步且 CLI 就绪，立即静默同步 1 次当前登录账号（无须手点）
+        if (isNative && state.autoSyncOnFocus && agyAvailable) {
+          setTimeout(function () { handleSyncAgy(true); }, 350);
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

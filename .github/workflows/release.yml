@@ -1,0 +1,49 @@
+name: Build & Release macOS App
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-macos:
+    runs-on: macos-14
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build & ad-hoc sign app
+        run: |
+          chmod +x scripts/build_app.sh scripts/install_agy_cli.sh
+          bash scripts/build_app.sh
+
+      - name: Verify bundle signature & icon
+        run: |
+          codesign --verify --deep --strict "dist/Antigravity Quota.app"
+          file "dist/Antigravity Quota.app/Contents/Resources/AppIcon.icns"
+
+      - name: Package zip (preserve macOS bundle attributes)
+        run: |
+          ditto -c -k --sequesterRsrc --keepParent \
+            "dist/Antigravity Quota.app" \
+            "Antigravity-Quota-macOS-arm64.zip"
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Antigravity-Quota-macOS-arm64
+          path: Antigravity-Quota-macOS-arm64.zip
+
+      - name: Create GitHub Release (on version tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            "Antigravity-Quota-macOS-arm64.zip" \
+            --title "Antigravity Quota ${GITHUB_REF_NAME}" \
+            --generate-notes
