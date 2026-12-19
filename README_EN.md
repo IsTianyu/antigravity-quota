@@ -104,7 +104,7 @@ Installs to `~/.local/bin/agy` by default. At runtime, the app searches for `agy
 You can maintain and release this repo from a **Windows** machine:
 - Open `app/ui.html` directly in Chrome/Edge to preview the full UI and interactions (falls back to `localStorage`).
 - `.gitattributes` enforces `LF` line endings for scripts/source files.
-- `.github/workflows/release.yml` builds, verifies signatures, zips, and publishes releases automatically on GitHub's `macos-14` runner when you push a version tag:
+- `.github/workflows/release.yml` builds, verifies signatures, zips, and publishes releases automatically on GitHub's `macos-15` runner when you push a version tag:
   ```bash
   git tag v1.0.0
   git push origin v1.0.0

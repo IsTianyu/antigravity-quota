@@ -106,7 +106,7 @@ bash scripts/install_agy_cli.sh
 
 即使你日常使用 **Windows** 维护仓库，也可以直接开发和发版：
 - 直接用 Chrome / Edge 打开 `app/ui.html` 即可预览完整界面与交互（自动启用浏览器 `localStorage` 降级模式）。
-- 仓库已内置 `.gitattributes`（强制 `.sh` / `.swift` / `.html` 等使用 `LF` 换行符）和 `.github/workflows/release.yml`（使用 GitHub Actions 免费的 `macos-14` runner）。
+- 仓库已内置 `.gitattributes`（强制 `.sh` / `.swift` / `.html` 等使用 `LF` 换行符）和 `.github/workflows/release.yml`（使用 GitHub Actions 免费的 `macos-15` runner）。
 - 推送版本标签即可自动在云端完成编译、验签、打包并创建 Release：
   ```bash
   git tag v1.0.0
@@ -119,7 +119,7 @@ bash scripts/install_agy_cli.sh
 
 ```text
 .
-├── .github/workflows/release.yml   # GitHub Actions macOS-14 自动编译与发版
+├── .github/workflows/release.yml   # GitHub Actions macOS-15 自动编译与发版
 ├── app/
 │   ├── main.swift                  # 原生 macOS AppKit + WKWebView + Vision 桥接
 │   ├── ui.html                     # 纯离线前端看板（零外部依赖）
